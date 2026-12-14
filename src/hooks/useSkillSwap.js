@@ -11,7 +11,7 @@ import {
   switchSelectedMember,
 } from '../services/skillSwapService.js';
 
-const THEME_STORAGE_KEY = 'skillswap_theme_v2';
+const THEME_STORAGE_KEY = 'skillswap_theme_v3';
 
 export function useSkillSwap() {
   const [state, setState] = useState(() => initializeState());

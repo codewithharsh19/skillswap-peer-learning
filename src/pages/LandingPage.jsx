@@ -52,11 +52,11 @@ export default function LandingPage({
   const featuredOffers = state.offers.slice(0, 6);
   const featuredMentors = getTopMentorsLeaderboard(state);
 
-  const openSkillByTitle = (keyword) => {
+  const openSkillByTitle = (keyword, e) => {
+    if (e) e.stopPropagation();
     const match = state.offers.find((o) =>
       o.title.toLowerCase().includes(keyword.toLowerCase())
     );
-    onNavigate('marketplace');
     if (match) onSelectOffer(match);
   };
 
@@ -256,7 +256,7 @@ export default function LandingPage({
               <button
                 type="button"
                 className="floating-skill-chip float-chip-1"
-                onClick={() => openSkillByTitle('Python')}
+                onClick={(e) => openSkillByTitle('Python', e)}
               >
                 <div className="stat-icon violet" style={{ width: 34, height: 34 }}>
                   <Code2 size={17} />
@@ -274,7 +274,7 @@ export default function LandingPage({
               <button
                 type="button"
                 className="floating-skill-chip float-chip-2"
-                onClick={() => openSkillByTitle('Figma')}
+                onClick={(e) => openSkillByTitle('Figma', e)}
               >
                 <div className="stat-icon cyan" style={{ width: 34, height: 34 }}>
                   <Layers size={17} />
@@ -292,7 +292,7 @@ export default function LandingPage({
               <button
                 type="button"
                 className="floating-skill-chip float-chip-3"
-                onClick={() => openSkillByTitle('Java')}
+                onClick={(e) => openSkillByTitle('Java', e)}
               >
                 <div className="stat-icon indigo" style={{ width: 34, height: 34 }}>
                   <Cpu size={17} />
@@ -310,7 +310,7 @@ export default function LandingPage({
               <button
                 type="button"
                 className="floating-skill-chip float-chip-4"
-                onClick={() => openSkillByTitle('English')}
+                onClick={(e) => openSkillByTitle('English', e)}
               >
                 <div className="stat-icon mint" style={{ width: 34, height: 34 }}>
                   <MessageSquare size={17} />
@@ -716,8 +716,8 @@ export default function LandingPage({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        onNavigate('marketplace');
+                      onClick={(e) => {
+                        e.stopPropagation();
                         onSelectOffer(offer);
                       }}
                     >

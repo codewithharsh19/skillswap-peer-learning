@@ -52,65 +52,138 @@ export default function DashboardPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Futuristic Member Hero Header */}
-      <div
-        className="card"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 18,
-          flexWrap: 'wrap',
-          background:
-            'radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.16), transparent 45%), linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(16, 22, 42, 0.85))',
-          borderColor: 'rgba(139, 92, 246, 0.35)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
-          <div
-            className="avatar avatar-lg"
-            style={{
-              background: currentMember.avatarColor,
-              border: '2px solid rgba(34, 211, 238, 0.55)',
-              boxShadow: '0 0 22px rgba(139, 92, 246, 0.45)',
-            }}
-          >
-            {currentMember.avatar}
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.35rem' }}>Welcome back, {currentMember.name}</h2>
-              <span className="badge badge-cyan">Active Node</span>
+      {/* Welcome Banner + Compact Gradient Wallet Card */}
+      <div className="grid-2" style={{ alignItems: 'stretch' }}>
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: 16,
+            borderColor: 'var(--border-color)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 15, minWidth: 0 }}>
+            <div
+              className="avatar avatar-lg"
+              style={{
+                background: currentMember.avatarColor,
+                border: '2px solid rgba(34, 211, 238, 0.5)',
+              }}
+            >
+              {currentMember.avatar}
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 4 }}>
-              {currentMember.bio}
-            </p>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '1.3rem' }}>Welcome back, {currentMember.name}</h2>
+                <span className="badge badge-cyan">Active Member</span>
+              </div>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 4 }}>
+                {currentMember.bio}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {currentMember.skills.map((sk) => (
                 <span key={sk} className="badge badge-violet">
                   {sk}
                 </span>
               ))}
             </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => onNavigate('marketplace')}
+              >
+                Explore Skills
+                <ArrowRight size={14} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onNavigate('mentor-desk')}
+              >
+                Mentor Desk
+              </button>
+            </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => onNavigate('marketplace')}
+        {/* Premium Gradient Wallet Snapshot Card */}
+        <div
+          className="fintech-wallet-card"
+          style={{
+            padding: 22,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: 14,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div>
+              <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#a5b4fc', fontWeight: 700 }}>
+                SkillSwap Time Vault
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', marginTop: 2 }}>
+                {currentMember.name}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-sm"
+              style={{
+                background: 'rgba(255, 255, 255, 0.12)',
+                color: '#f8fafc',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+              }}
+              onClick={() => onNavigate('wallet')}
+            >
+              Open Wallet
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '2.35rem',
+                fontWeight: 800,
+                lineHeight: 1,
+                color: '#ffffff',
+              }}
+            >
+              {wallet.balance}
+            </span>
+            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#34d399' }}>
+              AVAILABLE CREDITS
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              gap: 18,
+              flexWrap: 'wrap',
+              paddingTop: 10,
+              borderTop: '1px solid rgba(255, 255, 255, 0.16)',
+              fontSize: '0.82rem',
+            }}
           >
-            Explore Skills
-            <ArrowRight size={15} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => onNavigate('mentor-desk')}
-          >
-            Mentor Desk
-          </button>
+            <span>
+              Earned: <strong style={{ color: '#34d399' }}>+{wallet.totalEarned}</strong>
+            </span>
+            <span>
+              Spent: <strong style={{ color: '#fda4af' }}>-{wallet.totalSpent}</strong>
+            </span>
+            <span>
+              In Escrow: <strong style={{ color: '#67e8f9' }}>{wallet.heldCredits}</strong>
+            </span>
+          </div>
         </div>
       </div>
 

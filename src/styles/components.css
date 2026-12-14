@@ -1,9 +1,6 @@
 /* Glassmorphism Cards & Surfaces */
 .card {
   background: var(--bg-surface);
-  background-image: var(--gradient-card);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 22px;
@@ -12,13 +9,13 @@
 }
 
 .card-interactive {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  transition: transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .card-interactive:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--border-glow);
 }
@@ -46,9 +43,6 @@
 /* Fintech Metric Stat Cards */
 .stat-card {
   background: var(--bg-surface);
-  background-image: var(--gradient-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -59,7 +53,7 @@
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card::before {
@@ -70,11 +64,11 @@
   right: 0;
   height: 2px;
   background: var(--gradient-brand);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: var(--border-glow);
   box-shadow: var(--shadow-md);
 }
@@ -351,20 +345,14 @@
   padding: 10px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
-  background: rgba(8, 11, 24, 0.6);
+  background: var(--bg-secondary);
   color: var(--text-primary);
   font-size: 0.9rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-[data-theme='light'] .form-input,
-[data-theme='light'] .form-select,
-[data-theme='light'] .form-textarea {
-  background: #ffffff;
-}
-
 .form-select option {
-  background: #10162a;
+  background: #0d1224;
   color: #f8fafc;
 }
 
@@ -513,8 +501,8 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 18, 0.74);
-  backdrop-filter: blur(8px);
+  background: rgba(4, 7, 18, 0.78);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -524,8 +512,7 @@
 
 .modal-card {
   background: var(--bg-surface-solid);
-  background-image: var(--gradient-card);
-  border: 1px solid var(--border-glow);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 580px;
@@ -533,7 +520,7 @@
   overflow-y: auto;
   box-shadow: var(--shadow-lg);
   padding: 26px;
-  animation: pageEnter 0.2s ease-out;
+  animation: pageEnter 0.18s ease-out;
 }
 
 .modal-header {

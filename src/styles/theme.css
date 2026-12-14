@@ -1,20 +1,20 @@
 :root,
 [data-theme='dark'] {
   --bg-page: #080b18;
-  --bg-secondary: #10162a;
-  --bg-surface: rgba(16, 22, 42, 0.78);
-  --bg-surface-solid: #10162a;
-  --bg-elevated: rgba(23, 31, 58, 0.88);
-  --bg-subtle: rgba(255, 255, 255, 0.045);
-  --bg-hover: rgba(139, 92, 246, 0.12);
+  --bg-secondary: #0d1224;
+  --bg-surface: #141b30;
+  --bg-surface-solid: #141b30;
+  --bg-elevated: #141b30;
+  --bg-subtle: #0d1224;
+  --bg-hover: #1b2440;
 
   --text-primary: #f8fafc;
   --text-secondary: #a5b4cc;
-  --text-muted: #7888a5;
+  --text-muted: #7c8ca8;
 
-  --border-color: rgba(165, 180, 204, 0.14);
-  --border-strong: rgba(165, 180, 204, 0.28);
-  --border-glow: rgba(139, 92, 246, 0.45);
+  --border-color: #273451;
+  --border-strong: #34456b;
+  --border-glow: rgba(139, 92, 246, 0.55);
 
   --primary: #8b5cf6;
   --primary-hover: #7c3aed;
@@ -37,23 +37,23 @@
   --danger-soft: rgba(251, 113, 133, 0.14);
   --danger-border: rgba(251, 113, 133, 0.35);
 
-  --sidebar-bg: rgba(9, 13, 28, 0.92);
+  --sidebar-bg: #0d1224;
   --sidebar-text: #a5b4cc;
-  --sidebar-active: linear-gradient(90deg, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.12));
+  --sidebar-active: linear-gradient(90deg, rgba(139, 92, 246, 0.24), rgba(34, 211, 238, 0.1));
 
-  --gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #22d3ee 100%);
-  --gradient-card: linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+  --gradient-card: none;
 
-  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.28);
-  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 14px 36px rgba(4, 7, 19, 0.55), 0 0 24px rgba(139, 92, 246, 0.08);
-  --shadow-lg: 0 24px 60px rgba(3, 6, 16, 0.72), 0 0 36px rgba(34, 211, 238, 0.12);
-  --glow-violet: 0 0 24px rgba(139, 92, 246, 0.38);
-  --glow-cyan: 0 0 24px rgba(34, 211, 238, 0.32);
+  --shadow-xs: 0 2px 6px rgba(2, 5, 16, 0.35);
+  --shadow-sm: 0 8px 24px rgba(2, 5, 16, 0.45);
+  --shadow-md: 0 14px 36px rgba(2, 5, 16, 0.6), 0 0 20px rgba(139, 92, 246, 0.12);
+  --shadow-lg: 0 24px 56px rgba(2, 5, 16, 0.78), 0 0 28px rgba(34, 211, 238, 0.12);
+  --glow-violet: 0 0 20px rgba(139, 92, 246, 0.35);
+  --glow-cyan: 0 0 20px rgba(34, 211, 238, 0.3);
 
   --radius-sm: 10px;
   --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-lg: 20px;
   --radius-full: 9999px;
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -63,19 +63,19 @@
 [data-theme='light'] {
   --bg-page: #f3f5fc;
   --bg-secondary: #ffffff;
-  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-surface: #ffffff;
   --bg-surface-solid: #ffffff;
   --bg-elevated: #ffffff;
   --bg-subtle: #eef1fa;
-  --bg-hover: rgba(109, 40, 217, 0.08);
+  --bg-hover: #e5e9f7;
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
 
-  --border-color: rgba(15, 23, 42, 0.1);
-  --border-strong: rgba(15, 23, 42, 0.2);
-  --border-glow: rgba(124, 58, 237, 0.38);
+  --border-color: #dbe2f0;
+  --border-strong: #c2cde2;
+  --border-glow: rgba(124, 58, 237, 0.45);
 
   --primary: #7c3aed;
   --primary-hover: #6d28d9;
@@ -98,11 +98,12 @@
   --danger-soft: rgba(225, 29, 72, 0.1);
   --danger-border: rgba(225, 29, 72, 0.28);
 
-  --sidebar-bg: #10162a;
+  --sidebar-bg: #0d1224;
   --sidebar-text: #a5b4cc;
-  --sidebar-active: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.14));
+  --sidebar-active: linear-gradient(90deg, rgba(139, 92, 246, 0.24), rgba(34, 211, 238, 0.12));
 
-  --gradient-card: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.92) 100%);
+  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
+  --gradient-card: none;
   --shadow-xs: 0 2px 6px rgba(15, 23, 42, 0.05);
   --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.07);
   --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.1);
@@ -162,11 +163,10 @@ a {
   outline-offset: 2px;
 }
 
-/* Futuristic Keyframe Animations */
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -174,56 +174,35 @@ a {
   }
 }
 
-@keyframes gradientFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 @keyframes floatSlow {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-10px) rotate(1.2deg);
+    transform: translateY(-7px);
   }
 }
 
 @keyframes floatReverse {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(9px) rotate(-1.2deg);
-  }
-}
-
-@keyframes orbitSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
+    transform: translateY(7px);
   }
 }
 
 @keyframes pulseAura {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.5;
     transform: scale(1);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.06);
+    opacity: 0.8;
+    transform: scale(1.04);
   }
 }
 

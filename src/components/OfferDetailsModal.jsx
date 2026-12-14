@@ -30,6 +30,18 @@ export default function OfferDetailsModal({
     setInlineError('');
   }, [offer?.id, currentMember?.id]);
 
+  useEffect(() => {
+    if (!offer) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [offer, onClose]);
+
   if (!offer) return null;
 
   const mentor = state.members.find((m) => m.id === offer.mentorId);
@@ -58,8 +70,22 @@ export default function OfferDetailsModal({
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="offer-modal-title">
-      <div className="modal-card" style={{ maxWidth: 660 }}>
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offer-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className="modal-card"
+        style={{ maxWidth: 660 }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -71,7 +97,15 @@ export default function OfferDetailsModal({
               {offer.title}
             </h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close details">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            aria-label="Close details"
+          >
             <X size={18} />
           </button>
         </div>
@@ -193,6 +227,7 @@ export default function OfferDetailsModal({
                   gap: 12,
                   alignItems: 'flex-start',
                   padding: 14,
+                  background: 'var(--bg-subtle)',
                   border: '1px solid var(--border-color)',
                   borderRadius: 'var(--radius-sm)',
                 }}
@@ -288,8 +323,8 @@ export default function OfferDetailsModal({
               <div
                 className="card"
                 style={{
-                  background: 'var(--primary-soft)',
-                  borderColor: 'rgba(99, 102, 241, 0.3)',
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--primary)',
                   padding: 14,
                 }}
               >
@@ -322,7 +357,14 @@ export default function OfferDetailsModal({
             )}
 
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline" onClick={onClose}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose();
+                }}
+              >
                 Close
               </button>
               <button
