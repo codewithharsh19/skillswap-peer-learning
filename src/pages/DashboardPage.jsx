@@ -4,8 +4,8 @@ import {
   Award,
   BookOpen,
   CalendarCheck,
-  CheckCircle2,
   Coins,
+  Compass,
   GraduationCap,
   Sparkles,
   Star,
@@ -17,6 +17,7 @@ import {
   getMentorBookings,
   getOfferRatingStats,
   getRecommendedOffers,
+  getSystemAudit,
   getTopMentorsLeaderboard,
   getWalletSummary,
 } from '../services/skillSwapService.js';
@@ -29,6 +30,7 @@ export default function DashboardPage({
   onSelectOffer,
 }) {
   const wallet = getWalletSummary(currentMember.id, state);
+  const audit = getSystemAudit(state);
   const learnerBookings = getMemberBookings(currentMember.id, state);
   const mentorBookings = getMentorBookings(currentMember.id, state);
 
@@ -37,8 +39,11 @@ export default function DashboardPage({
   const completedMentorSessions = mentorBookings.filter((b) => b.status === 'Completed');
   const totalCompleted = completedLearnerSessions.length + completedMentorSessions.length;
 
+  const totalOpenSlots = state.offers.reduce(
+    (sum, o) => sum + getAvailableSlots(o.id, state).length,
+    0
+  );
   const memberOffers = state.offers.filter((o) => o.mentorId === currentMember.id);
-  const learnedOfferIds = new Set(completedLearnerSessions.map((b) => b.offerId));
   const recommendations = getRecommendedOffers(currentMember.id, state);
   const leaderboard = getTopMentorsLeaderboard(state);
 
@@ -47,33 +52,42 @@ export default function DashboardPage({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      {/* Welcome Banner */}
+      {/* Futuristic Member Hero Header */}
       <div
         className="card"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 16,
+          gap: 18,
           flexWrap: 'wrap',
-          background: 'linear-gradient(135deg, var(--primary-soft), var(--secondary-soft))',
-          borderColor: 'rgba(99, 102, 241, 0.22)',
+          background:
+            'radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.16), transparent 45%), linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(16, 22, 42, 0.85))',
+          borderColor: 'rgba(139, 92, 246, 0.35)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
-          <div className="avatar avatar-lg" style={{ background: currentMember.avatarColor }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+          <div
+            className="avatar avatar-lg"
+            style={{
+              background: currentMember.avatarColor,
+              border: '2px solid rgba(34, 211, 238, 0.55)',
+              boxShadow: '0 0 22px rgba(139, 92, 246, 0.45)',
+            }}
+          >
             {currentMember.avatar}
           </div>
           <div>
-            <h2 style={{ fontSize: '1.3rem' }}>
-              Welcome back, {currentMember.name}
-            </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 3 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2 style={{ fontSize: '1.35rem' }}>Welcome back, {currentMember.name}</h2>
+              <span className="badge badge-cyan">Active Node</span>
+            </div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 4 }}>
               {currentMember.bio}
             </p>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
               {currentMember.skills.map((sk) => (
-                <span key={sk} className="badge badge-indigo">
+                <span key={sk} className="badge badge-violet">
                   {sk}
                 </span>
               ))}
@@ -92,7 +106,7 @@ export default function DashboardPage({
           </button>
           <button
             type="button"
-            className="btn btn-outline"
+            className="btn btn-secondary"
             onClick={() => onNavigate('mentor-desk')}
           >
             Mentor Desk
@@ -100,71 +114,72 @@ export default function DashboardPage({
         </div>
       </div>
 
-      {/* KPI Stats */}
+      {/* Fintech Metric Cards */}
       <div className="stats-grid">
         <div className="stat-card">
           <div>
-            <div className="stat-label">Current Credit Balance</div>
+            <div className="stat-label">Wallet Balance</div>
             <div className="stat-value" style={{ color: 'var(--mint)' }}>
-              {wallet.balance}
+              {wallet.balance} <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>CR</span>
             </div>
             <div className="stat-meta">
               {wallet.heldCredits > 0
-                ? `${wallet.heldCredits} held in active bookings`
-                : 'Ready to book sessions'}
+                ? `${wallet.heldCredits} CR held in escrow`
+                : 'Available for instant booking'}
             </div>
           </div>
           <div className="stat-icon mint">
-            <Coins size={20} />
+            <Coins size={21} />
           </div>
         </div>
 
         <div className="stat-card">
           <div>
-            <div className="stat-label">Upcoming Sessions</div>
+            <div className="stat-label">Available Skills</div>
+            <div className="stat-value">{state.offers.length}</div>
+            <div className="stat-meta" style={{ color: 'var(--secondary)' }}>
+              {totalOpenSlots} open slots across peers
+            </div>
+          </div>
+          <div className="stat-icon cyan">
+            <Compass size={21} />
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div>
+            <div className="stat-label">Active Sessions</div>
             <div className="stat-value">{upcomingSessions.length}</div>
-            <div className="stat-meta">Max 3 active learner bookings</div>
-          </div>
-          <div className="stat-icon indigo">
-            <CalendarCheck size={20} />
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div>
-            <div className="stat-label">Completed Sessions</div>
-            <div className="stat-value">{totalCompleted}</div>
             <div className="stat-meta">
-              {learnedOfferIds.size} skills learned · {completedMentorSessions.length} taught
+              {totalCompleted} completed ({memberOffers.length} skills offered)
             </div>
           </div>
           <div className="stat-icon violet">
-            <CheckCircle2 size={20} />
+            <CalendarCheck size={21} />
           </div>
         </div>
 
         <div className="stat-card">
           <div>
-            <div className="stat-label">Skills Offered</div>
-            <div className="stat-value">{memberOffers.length}</div>
+            <div className="stat-label">Credits Circulating</div>
+            <div className="stat-value">{audit.totalInitialGranted}</div>
             <div className="stat-meta">
-              {wallet.totalEarned} credits earned teaching
+              {audit.reconciled ? '100% ledger reconciled' : 'Check audit'}
             </div>
           </div>
-          <div className="stat-icon amber">
-            <GraduationCap size={20} />
+          <div className="stat-icon indigo">
+            <TrendingUp size={21} />
           </div>
         </div>
       </div>
 
-      {/* Middle Split: Upcoming Sessions + Recent Transactions */}
+      {/* Upcoming Sessions + Recent Ledger Activity */}
       <div className="grid-2">
-        {/* Upcoming Sessions */}
         <div className="card">
           <div className="section-header">
             <div>
-              <h3 className="section-title">Upcoming Sessions (As Learner)</h3>
-              <p className="section-subtitle">Your active booked sessions</p>
+              <h3 className="section-title">Upcoming Sessions</h3>
+              <p className="section-subtitle">Active booked sessions as learner</p>
             </div>
             <button
               type="button"
@@ -182,15 +197,15 @@ export default function DashboardPage({
               </div>
               <div style={{ fontWeight: 700 }}>No upcoming sessions booked</div>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginTop: 4 }}>
-                Browse the Skill Marketplace to spend credits and schedule a peer session.
+                Explore peer skills to book a 30- or 60-minute mentoring session.
               </p>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                style={{ marginTop: 12 }}
+                style={{ marginTop: 14 }}
                 onClick={() => onNavigate('marketplace')}
               >
-                Browse Marketplace
+                Explore Skills
               </button>
             </div>
           ) : (
@@ -202,8 +217,9 @@ export default function DashboardPage({
                   <div
                     key={b.id}
                     style={{
-                      padding: 12,
+                      padding: 13,
                       borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-subtle)',
                       border: '1px solid var(--border-color)',
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -213,17 +229,17 @@ export default function DashboardPage({
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>
                         {offer?.title || 'Skill Session'}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 3 }}>
                         Mentor: {mentor?.name} · {formatDateTime(b.startTime)}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <span className="badge badge-indigo">{formatTimeRemaining(b.startTime)}</span>
+                      <span className="badge badge-cyan">{formatTimeRemaining(b.startTime)}</span>
                       <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                        {b.id} · {b.creditCost} cr
+                        {b.id} · {b.creditCost} CR
                       </div>
                     </div>
                   </div>
@@ -233,7 +249,6 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* Recent Transactions */}
         <div className="card">
           <div className="section-header">
             <div>
@@ -245,7 +260,7 @@ export default function DashboardPage({
               className="btn btn-outline btn-sm"
               onClick={() => onNavigate('wallet')}
             >
-              Full Ledger
+              Open Wallet
             </button>
           </div>
 
@@ -256,9 +271,10 @@ export default function DashboardPage({
                 <div
                   key={tx.id}
                   style={{
-                    padding: 11,
+                    padding: 12,
                     borderRadius: 'var(--radius-sm)',
                     background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -282,12 +298,12 @@ export default function DashboardPage({
                   <div
                     style={{
                       fontWeight: 800,
-                      fontSize: '0.92rem',
+                      fontSize: '0.94rem',
                       color: isPositive ? 'var(--mint)' : 'var(--danger)',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {isPositive ? `+${tx.signedAmount}` : tx.signedAmount} cr
+                    {isPositive ? `+${tx.signedAmount}` : tx.signedAmount} CR
                   </div>
                 </div>
               );
@@ -296,9 +312,8 @@ export default function DashboardPage({
         </div>
       </div>
 
-      {/* Recommendations + Leaderboard */}
+      {/* Recommendations + Top Mentors Leaderboard */}
       <div className="grid-2">
-        {/* Recommended Skills */}
         <div className="card">
           <div className="section-header">
             <div>
@@ -307,7 +322,7 @@ export default function DashboardPage({
                 Recommended For You
               </h3>
               <p className="section-subtitle">
-                Personalized from your booking history and top-rated open slots
+                Matched from your booking history and top-rated open slots
               </p>
             </div>
           </div>
@@ -317,7 +332,7 @@ export default function DashboardPage({
               <div className="empty-state-icon">
                 <BookOpen size={20} />
               </div>
-              <div>No open external recommendations right now.</div>
+              <div>No external recommendations available right now.</div>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -326,10 +341,12 @@ export default function DashboardPage({
                 return (
                   <div
                     key={offer.id}
+                    className="card-interactive"
                     style={{
-                      padding: 12,
+                      padding: 13,
                       border: '1px solid var(--border-color)',
                       borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -338,15 +355,15 @@ export default function DashboardPage({
                     }}
                   >
                     <div>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
                         <span className="badge badge-indigo">{offer.category}</span>
                         {categoryMatch && (
-                          <span className="badge badge-violet">Matches History</span>
+                          <span className="badge badge-cyan">Matches History</span>
                         )}
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{offer.title}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                        {mentor?.name} · {offer.creditCost} cr · ★ {averageRating.toFixed(1)} ·{' '}
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{offer.title}</div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 3 }}>
+                        {mentor?.name} · {offer.creditCost} CR · ★ {averageRating.toFixed(1)} ·{' '}
                         {openSlots.length} open
                       </div>
                     </div>
@@ -364,16 +381,15 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* Top Mentors Leaderboard */}
         <div className="card">
           <div className="section-header">
             <div>
               <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TrendingUp size={18} color="var(--mint)" />
+                <Award size={18} color="var(--mint)" />
                 Top Mentors Leaderboard
               </h3>
               <p className="section-subtitle">
-                Ranked by completed teaching sessions and peer ratings
+                Ranked by completed sessions and peer ratings
               </p>
             </div>
           </div>
@@ -383,9 +399,10 @@ export default function DashboardPage({
               <div
                 key={entry.member.id}
                 style={{
-                  padding: 11,
+                  padding: 12,
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--border-color)',
+                  background: 'var(--bg-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -394,8 +411,8 @@ export default function DashboardPage({
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span
-                    className="badge badge-neutral"
-                    style={{ width: 26, justifyContent: 'center', fontWeight: 800 }}
+                    className={`badge ${idx === 0 ? 'badge-cyan' : 'badge-neutral'}`}
+                    style={{ width: 30, justifyContent: 'center', fontWeight: 800 }}
                   >
                     #{idx + 1}
                   </span>
@@ -403,19 +420,36 @@ export default function DashboardPage({
                     {entry.member.avatar}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{entry.member.name}</div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{entry.member.name}</div>
                     <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
                       {entry.offerCount} skill offers
                     </div>
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, fontSize: '0.86rem' }}>
-                    <Award size={14} color="var(--mint)" />
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontWeight: 700,
+                      fontSize: '0.86rem',
+                      color: 'var(--mint)',
+                    }}
+                  >
                     {entry.completedCount} completed
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
-                    <Star size={12} color="#f59e0b" fill="#f59e0b" />
+                  <div
+                    style={{
+                      fontSize: '0.76rem',
+                      color: 'var(--text-muted)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      gap: 4,
+                    }}
+                  >
+                    <Star size={12} color="#fbbf24" fill="#fbbf24" />
                     {entry.avgRating.toFixed(1)} avg
                   </div>
                 </div>
@@ -431,7 +465,7 @@ export default function DashboardPage({
           <div>
             <h3 className="section-title">Your Published Skill Offers</h3>
             <p className="section-subtitle">
-              Offers you teach as {currentMember.name}
+              Teaching listings owned by {currentMember.name}
             </p>
           </div>
           <button
@@ -439,7 +473,7 @@ export default function DashboardPage({
             className="btn btn-outline btn-sm"
             onClick={() => onNavigate('mentor-desk')}
           >
-            Create / Manage Offers
+            Manage in Mentor Desk
           </button>
         </div>
 
@@ -448,9 +482,9 @@ export default function DashboardPage({
             <div className="empty-state-icon">
               <GraduationCap size={22} />
             </div>
-            <div style={{ fontWeight: 700 }}>You have not published any skill offers yet</div>
+            <div style={{ fontWeight: 700 }}>No skill offers published yet</div>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginTop: 4 }}>
-              Share a skill in the Mentor Desk to start earning time credits.
+              Share what you know in Mentor Desk to earn time credits.
             </p>
           </div>
         ) : (
@@ -462,16 +496,17 @@ export default function DashboardPage({
                 <div
                   key={offer.id}
                   style={{
-                    padding: 14,
+                    padding: 15,
                     border: '1px solid var(--border-color)',
                     borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-subtle)',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                     <span className="badge badge-indigo">{offer.category}</span>
-                    <span className="badge badge-mint">{offer.creditCost} cr</span>
+                    <span className="badge badge-mint">{offer.creditCost} CR</span>
                   </div>
-                  <div style={{ fontWeight: 700, marginTop: 8 }}>{offer.title}</div>
+                  <div style={{ fontWeight: 700, marginTop: 9 }}>{offer.title}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
                     {openCount} open slots · ★ {stats.averageRating.toFixed(1)} ({stats.ratingCount})
                   </div>

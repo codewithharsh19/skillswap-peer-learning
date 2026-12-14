@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Coins,
+  Cpu,
   Download,
   Lock,
   ShieldCheck,
@@ -41,185 +42,209 @@ export default function WalletPage({ state, currentMember, onPushToast }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <h2 className="section-title" style={{ fontSize: '1.3rem' }}>
-            Credit Wallet &amp; Ledger
+          <h2 className="section-title" style={{ fontSize: '1.35rem' }}>
+            My Digital Time-Credit Wallet
           </h2>
           <p className="section-subtitle">
-            Every balance is computed directly from signed ledger entries for {currentMember.name}.
+            Every balance is derived directly from signed ledger records for {currentMember.name}.
           </p>
         </div>
 
-        <button type="button" className="btn btn-outline" onClick={handleExportCsv}>
+        <button type="button" className="btn btn-secondary" onClick={handleExportCsv}>
           <Download size={16} />
-          Export CSV
+          Export CSV Ledger
         </button>
       </div>
 
-      {/* Wallet KPI Cards */}
+      {/* Hero Digital Fintech Wallet Card + Integrity Audit */}
+      <div className="grid-2" style={{ alignItems: 'stretch' }}>
+        <div className="fintech-wallet-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div
+                style={{
+                  width: 40,
+                  height: 30,
+                  borderRadius: 8,
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.08))',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <Cpu size={17} color="#67e8f9" />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#a5b4fc', fontWeight: 700 }}>
+                  SkillSwap Time Vault
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>{currentMember.name}</div>
+              </div>
+            </div>
+            <span className="badge badge-cyan">Escrow Protected</span>
+          </div>
+
+          <div>
+            <div style={{ fontSize: '0.8rem', color: '#cbd5e1', letterSpacing: '0.02em' }}>
+              Available Credit Balance
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 4 }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '3rem',
+                  fontWeight: 800,
+                  lineHeight: 1,
+                  color: '#ffffff',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {wallet.balance}
+              </span>
+              <span style={{ fontSize: '1.1rem', fontWeight: 700, color: '#34d399' }}>
+                CREDITS
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: 10,
+              paddingTop: 14,
+              borderTop: '1px solid rgba(255, 255, 255, 0.16)',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>Earned</div>
+              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#34d399' }}>
+                +{wallet.totalEarned}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>Spent</div>
+              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#fda4af' }}>
+                -{wallet.totalSpent}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>In Escrow</div>
+              <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#67e8f9' }}>
+                {wallet.heldCredits}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* System Credit Integrity Audit Card */}
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ShieldCheck size={19} color="var(--mint)" />
+                System Credit Integrity Audit
+              </h3>
+              <span className={`badge ${audit.reconciled ? 'badge-mint' : 'badge-danger'}`}>
+                <CheckCircle2 size={12} />
+                {audit.reconciled ? 'Reconciled' : 'Mismatch'}
+              </span>
+            </div>
+
+            <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
+              Invariant: <strong>Initial Credits Granted = Member Balances + Escrow Held + Forfeited Reserve</strong>
+            </p>
+
+            <div className="form-grid">
+              <div style={{ padding: 12, borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Total Initial Granted</div>
+                <div style={{ fontWeight: 800, fontSize: '1.2rem', marginTop: 2 }}>{audit.totalInitialGranted} CR</div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Member Wallets Sum</div>
+                <div style={{ fontWeight: 800, fontSize: '1.2rem', marginTop: 2 }}>{audit.totalMemberBalances} CR</div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Held in Active Bookings</div>
+                <div style={{ fontWeight: 800, fontSize: '1.2rem', marginTop: 2, color: 'var(--secondary)' }}>
+                  {audit.totalHeldCredits} CR
+                </div>
+              </div>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Platform Reserve</div>
+                <div style={{ fontWeight: 800, fontSize: '1.2rem', marginTop: 2, color: 'var(--amber)' }}>
+                  {audit.totalForfeitedReserve} CR
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {forfeitedEntries.length > 0 ? (
+            <div className="alert-box warning">
+              <span>
+                {forfeitedEntries.length} late-cancellation remainder(s) tracked in platform reserve
+                (never paid to mentor).
+              </span>
+            </div>
+          ) : (
+            <div className="alert-box info">
+              <span>
+                Starting Credits: {wallet.initialCredits} · Refunded: {wallet.totalRefunded} CR · Pending
+                Mentor Payout: {wallet.pendingMentorEarnings} CR
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Wallet KPI Strip */}
       <div className="stats-grid">
         <div className="stat-card">
           <div>
-            <div className="stat-label">Current Balance</div>
-            <div className="stat-value" style={{ color: 'var(--mint)' }}>
-              {wallet.balance}
-            </div>
-            <div className="stat-meta">Initial {wallet.initialCredits} + net ledger activity</div>
+            <div className="stat-label">Starting Grant</div>
+            <div className="stat-value">{wallet.initialCredits}</div>
+            <div className="stat-meta">Initial Credit ledger entry</div>
           </div>
-          <div className="stat-icon mint">
+          <div className="stat-icon indigo">
             <Coins size={20} />
           </div>
         </div>
-
         <div className="stat-card">
           <div>
-            <div className="stat-label">Total Credits Earned</div>
-            <div className="stat-value">{wallet.totalEarned}</div>
-            <div className="stat-meta">
-              {wallet.pendingMentorEarnings > 0
-                ? `+${wallet.pendingMentorEarnings} pending mentor completion`
-                : 'From completed teaching sessions'}
+            <div className="stat-label">Total Earned</div>
+            <div className="stat-value" style={{ color: 'var(--mint)' }}>
+              +{wallet.totalEarned}
             </div>
+            <div className="stat-meta">From completed teaching</div>
           </div>
-          <div className="stat-icon indigo">
+          <div className="stat-icon mint">
             <TrendingUp size={20} />
           </div>
         </div>
-
         <div className="stat-card">
           <div>
-            <div className="stat-label">Total Credits Spent</div>
+            <div className="stat-label">Total Spent</div>
             <div className="stat-value">{wallet.totalSpent}</div>
-            <div className="stat-meta">{wallet.totalRefunded} refunded via cancellations</div>
+            <div className="stat-meta">{wallet.totalRefunded} refunded</div>
           </div>
           <div className="stat-icon violet">
             <ArrowUpRight size={20} />
           </div>
         </div>
-
         <div className="stat-card">
           <div>
-            <div className="stat-label">Held in Active Bookings</div>
-            <div className="stat-value">{wallet.heldCredits}</div>
-            <div className="stat-meta">Released to mentor on completion</div>
+            <div className="stat-label">Held in Escrow</div>
+            <div className="stat-value" style={{ color: 'var(--secondary)' }}>
+              {wallet.heldCredits}
+            </div>
+            <div className="stat-meta">Active learner bookings</div>
           </div>
-          <div className="stat-icon amber">
+          <div className="stat-icon cyan">
             <Lock size={20} />
           </div>
-        </div>
-      </div>
-
-      {/* Recent Transactions Quick Strip + Reconciliation Status */}
-      <div className="grid-2">
-        <div className="card">
-          <h3 className="section-title" style={{ marginBottom: 12 }}>
-            Recent Transactions
-          </h3>
-          {wallet.transactions.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)' }}>No ledger transactions recorded.</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {wallet.transactions.slice(0, 4).map((tx) => {
-                const isCredit = tx.signedAmount >= 0;
-                return (
-                  <div
-                    key={tx.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      padding: 10,
-                      borderRadius: 'var(--radius-sm)',
-                      background: 'var(--bg-subtle)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                      <div
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: 8,
-                          display: 'grid',
-                          placeItems: 'center',
-                          background: isCredit ? 'var(--mint-soft)' : 'var(--danger-soft)',
-                          color: isCredit ? 'var(--mint)' : 'var(--danger)',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {isCredit ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>{tx.type}</div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                          {formatDateTime(tx.createdAt)}
-                        </div>
-                      </div>
-                    </div>
-                    <strong style={{ color: isCredit ? 'var(--mint)' : 'var(--danger)' }}>
-                      {isCredit ? `+${tx.signedAmount}` : tx.signedAmount}
-                    </strong>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Ledger Reconciliation Audit Card */}
-        <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ShieldCheck size={18} color="var(--mint)" />
-              System Credit Integrity Audit
-            </h3>
-            <span className={`badge ${audit.reconciled ? 'badge-mint' : 'badge-danger'}`}>
-              <CheckCircle2 size={12} />
-              {audit.reconciled ? 'Reconciled' : 'Mismatch'}
-            </span>
-          </div>
-
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-            Formula: <strong>Initial Credits Granted = Member Balances + Escrow Held + Forfeited Reserve</strong>
-          </p>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: 10,
-              padding: 12,
-              background: 'var(--bg-subtle)',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '0.84rem',
-            }}
-          >
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Total Initial Granted:</span>{' '}
-              <strong>{audit.totalInitialGranted}</strong>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Sum of Member Wallets:</span>{' '}
-              <strong>{audit.totalMemberBalances}</strong>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Held in Active Bookings:</span>{' '}
-              <strong>{audit.totalHeldCredits}</strong>
-            </div>
-            <div>
-              <span style={{ color: 'var(--text-muted)' }}>Platform Forfeited Reserve:</span>{' '}
-              <strong>{audit.totalForfeitedReserve}</strong>
-            </div>
-          </div>
-
-          {forfeitedEntries.length > 0 && (
-            <div style={{ marginTop: 12, fontSize: '0.8rem', color: 'var(--amber)' }}>
-              {forfeitedEntries.length} late-cancellation remainder(s) logged in platform reserve
-              (never paid to mentor).
-            </div>
-          )}
         </div>
       </div>
 
@@ -227,7 +252,7 @@ export default function WalletPage({ state, currentMember, onPushToast }) {
       <div className="card">
         <div className="section-header">
           <div>
-            <h3 className="section-title">Complete Transaction History</h3>
+            <h3 className="section-title">Complete Transaction Ledger</h3>
             <p className="section-subtitle">
               {wallet.transactions.length} signed ledger entries for {currentMember.name}
             </p>
@@ -243,7 +268,7 @@ export default function WalletPage({ state, currentMember, onPushToast }) {
                 <th>Description</th>
                 <th>Booking ID</th>
                 <th>Date &amp; Time</th>
-                <th style={{ textAlign: 'right' }}>Amount</th>
+                <th style={{ textAlign: 'right' }}>Signed Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -263,12 +288,15 @@ export default function WalletPage({ state, currentMember, onPushToast }) {
                     <td
                       style={{
                         textAlign: 'right',
-                        fontWeight: 700,
+                        fontWeight: 800,
                         color: isCredit ? 'var(--mint)' : 'var(--danger)',
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {isCredit ? `+${tx.signedAmount}` : tx.signedAmount} cr
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        {isCredit ? <ArrowDownLeft size={14} /> : <ArrowUpRight size={14} />}
+                        {isCredit ? `+${tx.signedAmount}` : tx.signedAmount} CR
+                      </span>
                     </td>
                   </tr>
                 );

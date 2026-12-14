@@ -11,16 +11,16 @@ import {
   switchSelectedMember,
 } from '../services/skillSwapService.js';
 
-const THEME_STORAGE_KEY = 'skillswap_theme_v1';
+const THEME_STORAGE_KEY = 'skillswap_theme_v2';
 
 export function useSkillSwap() {
   const [state, setState] = useState(() => initializeState());
   const [toasts, setToasts] = useState([]);
   const [theme, setTheme] = useState(() => {
     try {
-      return window.localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+      return window.localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 

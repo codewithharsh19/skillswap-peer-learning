@@ -6,6 +6,7 @@ import {
   Clock,
   GraduationCap,
   Plus,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -120,11 +121,11 @@ export default function MentorDeskPage({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <h2 className="section-title" style={{ fontSize: '1.3rem' }}>
-            Mentor Desk
+          <h2 className="section-title" style={{ fontSize: '1.35rem' }}>
+            Mentor Studio &amp; Session Desk
           </h2>
           <p className="section-subtitle">
-            Publish skill offers and mark completed teaching sessions to earn credits as{' '}
+            Publish skill offers and complete verified peer sessions to earn credits as{' '}
             {currentMember.name}.
           </p>
         </div>
@@ -134,13 +135,13 @@ export default function MentorDeskPage({
       <div className="card">
         <div className="section-header">
           <div>
-            <h3 className="section-title">Bookings on Your Offers</h3>
+            <h3 className="section-title">Session Management &amp; Completion</h3>
             <p className="section-subtitle">
-              Sorted chronologically. You can mark a booked session completed once its start time has
-              passed.
+              Sorted chronologically. Mark a booked session completed once its start time passes
+              to transfer credits into your wallet.
             </p>
           </div>
-          <span className="badge badge-indigo">{mentorBookings.length} total</span>
+          <span className="badge badge-cyan">{mentorBookings.length} total bookings</span>
         </div>
 
         {mentorBookings.length === 0 ? (
@@ -150,7 +151,7 @@ export default function MentorDeskPage({
             </div>
             <div style={{ fontWeight: 700 }}>No learner bookings on your offers yet</div>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginTop: 4 }}>
-              Switch to another demo member to book one of your offers, or publish a new offer below.
+              Switch to another member to book one of your offers, or publish a new offer below.
             </p>
           </div>
         ) : (
@@ -163,7 +164,7 @@ export default function MentorDeskPage({
                   <th>Learner</th>
                   <th>Start Time</th>
                   <th>Duration</th>
-                  <th>Credits</th>
+                  <th>Reward</th>
                   <th>Status</th>
                   <th style={{ textAlign: 'right' }}>Action</th>
                 </tr>
@@ -182,13 +183,13 @@ export default function MentorDeskPage({
                       <td style={{ whiteSpace: 'nowrap' }}>{formatDateTime(b.startTime)}</td>
                       <td>{offer?.duration || 60} min</td>
                       <td>
-                        <strong>+{b.creditCost}</strong> cr
+                        <strong style={{ color: 'var(--mint)' }}>+{b.creditCost} CR</strong>
                       </td>
                       <td>
                         <span
                           className={`badge ${
                             b.status === 'Booked'
-                              ? 'badge-indigo'
+                              ? 'badge-cyan'
                               : b.status === 'Completed'
                                 ? 'badge-mint'
                                 : 'badge-danger'
@@ -205,8 +206,8 @@ export default function MentorDeskPage({
                             onClick={() => onCompleteSession(b.id)}
                             title={
                               hasStarted
-                                ? 'Mark session completed and receive credits'
-                                : 'Session has not started yet (clicking verifies early-completion rejection)'
+                                ? 'Mark session completed and claim credits'
+                                : 'Session has not started yet'
                             }
                           >
                             <CheckCircle2 size={14} />
@@ -233,13 +234,21 @@ export default function MentorDeskPage({
 
       {/* Create Offer Form + My Offers */}
       <div className="grid-2" style={{ alignItems: 'start' }}>
-        {/* Create New Skill Offer */}
-        <form className="card" onSubmit={handleSubmitOffer} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <h3 className="section-title">Publish a New Skill Offer</h3>
-            <p className="section-subtitle">
-              Add at least one future time slot so peers can book your session.
-            </p>
+        <form
+          className="card"
+          onSubmit={handleSubmitOffer}
+          style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <div>
+              <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Sparkles size={18} color="var(--secondary)" />
+                Publish a New Skill Offer
+              </h3>
+              <p className="section-subtitle">
+                Add at least one valid future time slot so peers can book you.
+              </p>
+            </div>
           </div>
 
           <div className="form-group">
@@ -264,7 +273,7 @@ export default function MentorDeskPage({
               id="offer-desc"
               rows={3}
               className="form-textarea"
-              placeholder="Describe what learners will practice and walk away with..."
+              placeholder="Describe what learners will practice and build during the session..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -356,7 +365,15 @@ export default function MentorDeskPage({
               gap: 10,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
+              }}
+            >
               <label className="form-label" htmlFor="slot-datetime">
                 Available Time Slots * ({slots.length} added)
               </label>
@@ -402,15 +419,15 @@ export default function MentorDeskPage({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '7px 10px',
-                      borderRadius: 6,
+                      padding: '8px 11px',
+                      borderRadius: 8,
                       background: 'var(--bg-surface)',
                       border: '1px solid var(--border-color)',
                       fontSize: '0.84rem',
                     }}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <Clock size={14} color="var(--primary)" />
+                      <Clock size={14} color="var(--secondary)" />
                       {formatDateTime(iso)} ({duration} min)
                     </span>
                     <button
@@ -467,18 +484,27 @@ export default function MentorDeskPage({
                 return (
                   <div
                     key={offer.id}
+                    className="card-interactive"
                     style={{
-                      padding: 14,
+                      padding: 15,
                       borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-subtle)',
                       border: '1px solid var(--border-color)',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                        flexWrap: 'wrap',
+                      }}
+                    >
                       <div style={{ display: 'flex', gap: 6 }}>
                         <span className="badge badge-indigo">{offer.category}</span>
                         <span className="badge badge-violet">{offer.level}</span>
                       </div>
-                      <span className="badge badge-mint">{offer.creditCost} credits</span>
+                      <span className="badge badge-mint">{offer.creditCost} CR</span>
                     </div>
                     <div style={{ fontWeight: 700, fontSize: '1rem', marginTop: 8 }}>
                       {offer.title}

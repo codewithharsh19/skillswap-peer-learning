@@ -5,6 +5,7 @@ import {
   Clock,
   List,
   Star,
+  UserCheck,
   XCircle,
 } from 'lucide-react';
 import { getMemberBookings } from '../services/skillSwapService.js';
@@ -24,9 +25,15 @@ const SESSION_TABS = [
 ];
 
 function getStatusBadge(status) {
-  if (status === 'Booked') return 'badge-indigo';
+  if (status === 'Booked') return 'badge-cyan';
   if (status === 'Completed') return 'badge-mint';
   return 'badge-danger';
+}
+
+function getStatusAccent(status) {
+  if (status === 'Booked') return 'linear-gradient(90deg, #8b5cf6, #22d3ee)';
+  if (status === 'Completed') return 'linear-gradient(90deg, #10b981, #34d399)';
+  return 'linear-gradient(90deg, #f43f5e, #fb7185)';
 }
 
 export default function SessionsPage({
@@ -95,14 +102,14 @@ export default function SessionsPage({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <h2 className="section-title" style={{ fontSize: '1.3rem' }}>
-            My Sessions
+          <h2 className="section-title" style={{ fontSize: '1.35rem' }}>
+            My Learning Sessions
           </h2>
           <p className="section-subtitle">
-            Manage your booked, completed, and cancelled learning sessions as {currentMember.name}.
+            Manage booked sessions, cancellations, and mentor ratings as {currentMember.name}.
           </p>
         </div>
 
@@ -151,19 +158,19 @@ export default function SessionsPage({
           <div className="empty-state-icon">
             <CalendarCheck size={22} />
           </div>
-          <div style={{ fontWeight: 700 }}>
+          <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>
             No {activeTab === 'All' ? '' : activeTab.toLowerCase()} sessions found
           </div>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', marginTop: 4 }}>
-            Book a peer session from the Skill Marketplace to get started.
+            Book a peer mentoring session from Explore Skills to see it here.
           </p>
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            style={{ marginTop: 12 }}
+            style={{ marginTop: 14 }}
             onClick={onNavigateMarketplace}
           >
-            Explore Skill Marketplace
+            Explore Skills
           </button>
         </div>
       ) : viewMode === 'calendar' ? (
@@ -173,16 +180,16 @@ export default function SessionsPage({
               <div
                 style={{
                   fontWeight: 700,
-                  fontSize: '0.95rem',
+                  fontSize: '0.96rem',
                   paddingBottom: 10,
-                  marginBottom: 10,
+                  marginBottom: 12,
                   borderBottom: '1px solid var(--border-color)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
                 }}
               >
-                <Calendar size={16} color="var(--primary)" />
+                <Calendar size={16} color="var(--secondary)" />
                 <span>{dayLabel}</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -193,9 +200,10 @@ export default function SessionsPage({
                     <div
                       key={b.id}
                       style={{
-                        padding: 10,
+                        padding: 11,
                         borderRadius: 'var(--radius-sm)',
                         background: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-color)',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
@@ -204,10 +212,10 @@ export default function SessionsPage({
                         </span>
                         <span className={`badge ${getStatusBadge(b.status)}`}>{b.status}</span>
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: '0.88rem', marginTop: 4 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: 5 }}>
                         {offer?.title}
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 3 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 4 }}>
                         {formatTimeOnly(b.startTime)} – {formatTimeOnly(b.endTime)} · {mentor?.name}
                       </div>
                     </div>
@@ -218,7 +226,7 @@ export default function SessionsPage({
           ))}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {visibleBookings.map((b) => {
             const offer = offerById.get(b.offerId);
             const mentor = memberById.get(b.mentorId);
@@ -228,13 +236,25 @@ export default function SessionsPage({
             return (
               <div
                 key={b.id}
-                className="card"
+                className="card card-interactive"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 12,
+                  gap: 14,
+                  overflow: 'hidden',
                 }}
               >
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 3,
+                    background: getStatusAccent(b.status),
+                  }}
+                />
+
                 <div
                   style={{
                     display: 'flex',
@@ -254,18 +274,18 @@ export default function SessionsPage({
                         </span>
                       )}
                     </div>
-                    <h3 style={{ fontSize: '1.08rem', marginTop: 8 }}>
+                    <h3 style={{ fontSize: '1.12rem', marginTop: 8 }}>
                       {offer?.title || 'Skill Session'}
                     </h3>
                   </div>
 
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 800, fontSize: '1rem' }}>
+                    <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--secondary)' }}>
                       {b.creditCost} {b.creditCost === 1 ? 'Credit' : 'Credits'}
                     </div>
                     {b.status === 'Cancelled' && typeof b.refundAmount === 'number' && (
                       <div style={{ fontSize: '0.78rem', color: 'var(--mint)', fontWeight: 600 }}>
-                        Refunded: {b.refundAmount} cr
+                        Refunded: +{b.refundAmount} CR
                       </div>
                     )}
                   </div>
@@ -274,28 +294,30 @@ export default function SessionsPage({
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
                     gap: 10,
-                    padding: 12,
+                    padding: 13,
                     borderRadius: 'var(--radius-sm)',
                     background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-color)',
                     fontSize: '0.84rem',
                   }}
                 >
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Mentor:</span>{' '}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <UserCheck size={14} color="var(--primary-text)" />
+                    <span style={{ color: 'var(--text-muted)' }}>Mentor:</span>
                     <strong>{mentor?.name}</strong>
                   </div>
                   <div>
                     <span style={{ color: 'var(--text-muted)' }}>Learner:</span>{' '}
                     <strong>{learner?.name}</strong>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Calendar size={14} color="var(--text-muted)" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Calendar size={14} color="var(--secondary)" />
                     <span>{formatDateTime(b.startTime)}</span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Clock size={14} color="var(--text-muted)" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Clock size={14} color="var(--mint)" />
                     <span>{offer?.duration || 60} mins</span>
                   </div>
                 </div>
@@ -311,9 +333,18 @@ export default function SessionsPage({
                   }}
                 >
                   {b.status === 'Booked' && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', width: '100%', justifyContent: 'space-between' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        flexWrap: 'wrap',
+                        width: '100%',
+                        justifyContent: 'space-between',
+                      }}
+                    >
                       <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        Full refund ≥2h before start; 50% floor refund &lt;2h before start.
+                        Full refund ≥2h before start · 50% floor refund &lt;2h before start
                       </span>
                       <button
                         type="button"
@@ -335,7 +366,7 @@ export default function SessionsPage({
                         gap: 12,
                         flexWrap: 'wrap',
                         width: '100%',
-                        padding: '10px 12px',
+                        padding: '10px 14px',
                         borderRadius: 'var(--radius-sm)',
                         background: 'var(--amber-soft)',
                         border: '1px solid var(--amber-border)',
@@ -357,14 +388,14 @@ export default function SessionsPage({
                               aria-label={`Rate ${star} stars`}
                             >
                               <Star
-                                size={18}
-                                fill={star <= selectedStar ? '#f59e0b' : 'none'}
-                                color={star <= selectedStar ? '#f59e0b' : 'currentColor'}
+                                size={19}
+                                fill={star <= selectedStar ? '#fbbf24' : 'none'}
+                                color={star <= selectedStar ? '#fbbf24' : 'currentColor'}
                               />
                             </button>
                           ))}
                         </div>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>
                           {selectedStar}/5
                         </span>
                       </div>
@@ -380,7 +411,7 @@ export default function SessionsPage({
                   )}
 
                   {b.status === 'Completed' && b.rated && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span className="badge badge-mint">
                         <Star size={13} fill="currentColor" /> Rated {b.ratingValue}/5
                       </span>

@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import {
   ArrowLeftRight,
   Bell,
-  BookOpen,
   CalendarCheck,
   Coins,
+  Compass,
   GraduationCap,
   Home,
   LayoutDashboard,
   Menu,
   Moon,
   RotateCcw,
-  Store,
+  Sparkles,
   Sun,
   Wallet,
   X,
@@ -20,10 +20,10 @@ import { getCurrentBalance } from '../services/skillSwapService.js';
 import { formatDateTime } from '../utils/formatters.js';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'marketplace', label: 'Skill Marketplace', icon: Store },
-  { id: 'wallet', label: 'Credit Wallet', icon: Wallet },
+  { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+  { id: 'marketplace', label: 'Explore Skills', icon: Compass },
   { id: 'sessions', label: 'My Sessions', icon: CalendarCheck },
+  { id: 'wallet', label: 'My Wallet', icon: Wallet },
   { id: 'mentor-desk', label: 'Mentor Desk', icon: GraduationCap },
 ];
 
@@ -83,7 +83,7 @@ export default function AppLayout({
           }}
         >
           <div className="brand-mark">
-            <ArrowLeftRight size={19} />
+            <ArrowLeftRight size={20} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="brand-title">SkillSwap</div>
@@ -93,7 +93,12 @@ export default function AppLayout({
             <button
               type="button"
               className="mobile-menu-btn"
-              style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff' }}
+              style={{
+                display: 'inline-flex',
+                background: 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                color: '#fff',
+              }}
               onClick={(e) => {
                 e.stopPropagation();
                 setSidebarOpen(false);
@@ -130,14 +135,20 @@ export default function AppLayout({
             );
           })}
 
-          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <div
+            style={{
+              marginTop: 14,
+              paddingTop: 14,
+              borderTop: '1px solid rgba(165, 180, 204, 0.12)',
+            }}
+          >
             <button
               type="button"
               className="nav-item"
               onClick={() => handleNavClick('landing')}
             >
               <Home size={18} />
-              <span>Landing Page</span>
+              <span>Landing Showcase</span>
             </button>
           </div>
         </nav>
@@ -146,7 +157,7 @@ export default function AppLayout({
           <button
             type="button"
             className="nav-item"
-            style={{ color: '#fca5a5' }}
+            style={{ color: '#fda4af' }}
             onClick={onOpenResetConfirm}
           >
             <RotateCcw size={17} />
@@ -154,9 +165,14 @@ export default function AppLayout({
           </button>
 
           <div className="sidebar-student-card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <Sparkles size={13} color="#22d3ee" />
+              <span style={{ fontSize: '0.7rem', color: '#22d3ee', fontWeight: 700, textTransform: 'uppercase' }}>
+                Student Project
+              </span>
+            </div>
             <strong>Harsh Vishwakarma</strong>
             <span>Roll No: 2601070033</span>
-            <div style={{ color: '#94a3b8', marginTop: 3 }}>Demo Mode · LocalStorage</div>
           </div>
         </div>
       </aside>
@@ -185,7 +201,7 @@ export default function AppLayout({
               >
                 {currentMember.avatar}
               </div>
-              <label htmlFor="member-select">Active Member:</label>
+              <label htmlFor="member-select">Member:</label>
               <select
                 id="member-select"
                 value={currentMember.id}
@@ -203,7 +219,7 @@ export default function AppLayout({
               type="button"
               className="balance-pill"
               onClick={() => handleNavClick('wallet')}
-              title="View Credit Wallet"
+              title="Open My Wallet"
             >
               <Coins size={16} />
               <span>{balance} Credits</span>
@@ -233,13 +249,13 @@ export default function AppLayout({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      paddingBottom: 8,
-                      marginBottom: 8,
+                      paddingBottom: 10,
+                      marginBottom: 10,
                       borderBottom: '1px solid var(--border-color)',
                     }}
                   >
                     <strong style={{ fontSize: '0.88rem' }}>
-                      Notifications ({currentMember.name.split(' ')[0]})
+                      Activity ({currentMember.name.split(' ')[0]})
                     </strong>
                     <button
                       type="button"
@@ -254,14 +270,23 @@ export default function AppLayout({
                       No notifications yet for this member.
                     </p>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 280, overflowY: 'auto' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                        maxHeight: 280,
+                        overflowY: 'auto',
+                      }}
+                    >
                       {memberNotifications.slice(0, 8).map((n) => (
                         <div
                           key={n.id}
                           style={{
-                            padding: 9,
+                            padding: 10,
                             borderRadius: 'var(--radius-sm)',
                             background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-color)',
                             fontSize: '0.8rem',
                           }}
                         >
@@ -284,10 +309,10 @@ export default function AppLayout({
               type="button"
               className="icon-btn"
               onClick={onToggleTheme}
-              aria-label="Toggle dark mode"
-              title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-label="Toggle theme"
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
-              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
 
             <button
