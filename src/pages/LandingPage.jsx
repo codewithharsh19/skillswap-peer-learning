@@ -12,15 +12,17 @@ import {
   GraduationCap,
   Layers,
   MessageSquare,
-  Moon,
   ShieldCheck,
   Sparkles,
   Star,
-  Sun,
   Users,
   Zap,
 } from 'lucide-react';
-import { getAvailableSlots, getOfferRatingStats } from '../services/skillSwapService.js';
+import {
+  getAvailableSlots,
+  getOfferRatingStats,
+  getTopMentorsLeaderboard,
+} from '../services/skillSwapService.js';
 
 const CATEGORY_ACCENTS = {
   Programming: { color: '#a78bfa', bg: 'rgba(139, 92, 246, 0.16)', border: 'rgba(139, 92, 246, 0.35)' },
@@ -34,8 +36,6 @@ const CATEGORY_ACCENTS = {
 
 export default function LandingPage({
   state,
-  theme,
-  onToggleTheme,
   onNavigate,
   onSelectOffer,
 }) {
@@ -50,6 +50,7 @@ export default function LandingPage({
   const activeBookedCount = state.bookings.filter((b) => b.status === 'Booked').length;
 
   const featuredOffers = state.offers.slice(0, 6);
+  const featuredMentors = getTopMentorsLeaderboard(state);
 
   const openSkillByTitle = (keyword) => {
     const match = state.offers.find((o) =>
@@ -61,7 +62,7 @@ export default function LandingPage({
 
   return (
     <div className="landing-wrapper">
-      {/* Glass Navbar */}
+      {/* Top Navbar */}
       <header className="landing-nav">
         <div
           className="landing-container"
@@ -69,20 +70,27 @@ export default function LandingPage({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            height: 72,
+            height: 70,
             gap: 12,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div className="brand-mark">
-              <ArrowLeftRight size={20} />
+              <ArrowLeftRight size={19} />
             </div>
             <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem' }}>
+              <div
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 800,
+                  fontSize: '1.18rem',
+                  color: '#f8fafc',
+                }}
+              >
                 SkillSwap
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--secondary)', fontWeight: 600 }}>
-                Time-Credit Peer Economy
+              <div style={{ fontSize: '0.72rem', color: '#22d3ee', fontWeight: 600 }}>
+                Teach One Hour. Learn One Hour.
               </div>
             </div>
           </div>
@@ -90,16 +98,12 @@ export default function LandingPage({
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button
               type="button"
-              className="icon-btn"
-              onClick={onToggleTheme}
-              aria-label="Toggle theme"
-              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-            <button
-              type="button"
               className="btn btn-outline"
+              style={{
+                background: '#141b30',
+                color: '#f8fafc',
+                borderColor: 'rgba(255, 255, 255, 0.14)',
+              }}
               onClick={() => onNavigate('dashboard')}
             >
               Overview
@@ -120,32 +124,41 @@ export default function LandingPage({
       <section className="landing-hero">
         <div className="landing-container">
           <div className="hero-grid">
+            {/* Left Column */}
             <div>
-              <span className="badge badge-cyan">
-                <Sparkles size={13} /> Futuristic Peer-to-Peer EdTech &amp; Time-Credit Fintech
+              <span
+                className="badge"
+                style={{
+                  background: 'rgba(139, 92, 246, 0.14)',
+                  color: '#c4b5fd',
+                  border: '1px solid rgba(139, 92, 246, 0.35)',
+                }}
+              >
+                <Sparkles size={13} /> Peer-to-Peer Time-Credit Platform
               </span>
 
-              <h1 className="hero-title gradient-text-animated">
-                Your Skills Are Your Currency.
+              <h1 className="hero-title">
+                Your Skills Are{' '}
+                <span className="hero-title-accent">Your Currency.</span>
               </h1>
 
               <p className="hero-tagline">Teach One Hour. Learn One Hour.</p>
 
               <p
                 style={{
-                  color: 'var(--text-secondary)',
-                  fontSize: '1.03rem',
-                  marginTop: 16,
-                  maxWidth: 560,
+                  color: '#a5b4cc',
+                  fontSize: '1.02rem',
+                  marginTop: 14,
+                  maxWidth: 530,
                   lineHeight: 1.68,
                 }}
               >
-                Trade real expertise directly with fellow students on an escrow-backed time-credit
-                ledger. Mentor peers in Python, UI/UX, Java, or Communication—and invest earned
-                credits into mastering your next skill.
+                Exchange real expertise with fellow students through an escrow-backed time-credit
+                ledger. Mentor peers in coding, design, or communication—and spend earned credits
+                to learn any skill on campus.
               </p>
 
-              <div style={{ display: 'flex', gap: 14, marginTop: 28, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 12, marginTop: 26, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-primary btn-lg"
@@ -156,72 +169,105 @@ export default function LandingPage({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary btn-lg"
+                  className="btn btn-lg"
+                  style={{
+                    background: '#141b30',
+                    color: '#f8fafc',
+                    border: '1px solid rgba(34, 211, 238, 0.38)',
+                  }}
                   onClick={() => onNavigate('mentor-desk')}
                 >
-                  <Zap size={17} />
+                  <Zap size={17} color="#22d3ee" />
                   Offer a Skill
                 </button>
               </div>
 
-              {/* Student Identity Credential Pill */}
+              {/* Student Identity Glass Credential Card */}
               <div
                 style={{
                   marginTop: 28,
-                  padding: '14px 18px',
-                  borderRadius: 16,
-                  background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(34, 211, 238, 0.1))',
-                  border: '1px solid rgba(139, 92, 246, 0.36)',
+                  padding: '15px 18px',
+                  borderRadius: 14,
+                  background: 'rgba(20, 27, 48, 0.9)',
+                  border: '1px solid rgba(139, 92, 246, 0.34)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 18,
                   flexWrap: 'wrap',
-                  boxShadow: '0 10px 28px rgba(4, 7, 19, 0.4)',
+                  boxShadow: '0 12px 30px rgba(2, 5, 16, 0.55)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div className="stat-icon violet" style={{ width: 38, height: 38 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                  <div
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      background: 'rgba(139, 92, 246, 0.18)',
+                      border: '1px solid rgba(139, 92, 246, 0.38)',
+                      color: '#c4b5fd',
+                      display: 'grid',
+                      placeItems: 'center',
+                    }}
+                  >
                     <GraduationCap size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--secondary)', fontWeight: 700 }}>
-                      Student Project · Developed By
+                    <div
+                      style={{
+                        fontSize: '0.7rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.08em',
+                        color: '#22d3ee',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Student Developer
                     </div>
-                    <div style={{ fontWeight: 800, fontSize: '1rem' }}>Harsh Vishwakarma</div>
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#f8fafc' }}>
+                      Developed by Harsh Vishwakarma
+                    </div>
                   </div>
                 </div>
                 <div
                   style={{
-                    paddingLeft: 14,
-                    borderLeft: '1px solid var(--border-strong)',
+                    paddingLeft: 16,
+                    borderLeft: '1px solid rgba(255, 255, 255, 0.12)',
                   }}
                 >
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                    Roll No
+                  <div style={{ fontSize: '0.7rem', color: '#a5b4cc', textTransform: 'uppercase' }}>
+                    Roll Number
                   </div>
-                  <div className="mono" style={{ fontWeight: 800, fontSize: '0.96rem', color: 'var(--mint)' }}>
+                  <div
+                    className="mono"
+                    style={{ fontWeight: 800, fontSize: '0.95rem', color: '#34d399' }}
+                  >
                     2601070033
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 3D Interactive Knowledge Exchange Visual */}
-            <div className="hero-3d-stage" aria-label="Interactive 3D Skill Exchange Preview">
+            {/* Right Column: Bounded, Unclipped 3D Skill Exchange Stage */}
+            <div className="hero-3d-stage" aria-label="3D Skill Exchange Illustration">
               <div className="hero-aura-orb" />
 
-              {/* Floating Skill Cards: Python, UI/UX, Java, English */}
+              {/* Floating Skill Cards (Python, UI/UX, Java, English) */}
               <button
                 type="button"
                 className="floating-skill-chip float-chip-1"
                 onClick={() => openSkillByTitle('Python')}
               >
-                <div className="stat-icon violet" style={{ width: 36, height: 36 }}>
-                  <Code2 size={18} />
+                <div className="stat-icon violet" style={{ width: 34, height: 34 }}>
+                  <Code2 size={17} />
                 </div>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Python</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--mint)' }}>3 Credits · 60m</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: '#f8fafc' }}>
+                    Python
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: '#34d399', fontWeight: 600 }}>
+                    3 Credits · 60 min
+                  </div>
                 </div>
               </button>
 
@@ -230,12 +276,16 @@ export default function LandingPage({
                 className="floating-skill-chip float-chip-2"
                 onClick={() => openSkillByTitle('Figma')}
               >
-                <div className="stat-icon cyan" style={{ width: 36, height: 36 }}>
-                  <Layers size={18} />
+                <div className="stat-icon cyan" style={{ width: 34, height: 34 }}>
+                  <Layers size={17} />
                 </div>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>UI/UX</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--secondary)' }}>3 Credits · Design</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: '#f8fafc' }}>
+                    UI/UX
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: '#22d3ee', fontWeight: 600 }}>
+                    3 Credits · Design
+                  </div>
                 </div>
               </button>
 
@@ -244,12 +294,16 @@ export default function LandingPage({
                 className="floating-skill-chip float-chip-3"
                 onClick={() => openSkillByTitle('Java')}
               >
-                <div className="stat-icon indigo" style={{ width: 36, height: 36 }}>
-                  <Cpu size={18} />
+                <div className="stat-icon indigo" style={{ width: 34, height: 34 }}>
+                  <Cpu size={17} />
                 </div>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Java</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--primary-text)' }}>3 Credits · OOP</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: '#f8fafc' }}>
+                    Java
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: '#a5b4fc', fontWeight: 600 }}>
+                    3 Credits · OOP
+                  </div>
                 </div>
               </button>
 
@@ -258,72 +312,147 @@ export default function LandingPage({
                 className="floating-skill-chip float-chip-4"
                 onClick={() => openSkillByTitle('English')}
               >
-                <div className="stat-icon mint" style={{ width: 36, height: 36 }}>
-                  <MessageSquare size={18} />
+                <div className="stat-icon mint" style={{ width: 34, height: 34 }}>
+                  <MessageSquare size={17} />
                 </div>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>English</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--mint)' }}>1 Credit · Fluency</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: '#f8fafc' }}>
+                    English
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: '#34d399', fontWeight: 600 }}>
+                    1 Credit · Fluency
+                  </div>
                 </div>
               </button>
 
-              <div className="floating-coin" style={{ top: '46%', left: -14 }}>
-                <Coins size={13} /> +3 CR
-              </div>
-              <div className="floating-coin" style={{ top: '42%', right: -14 }}>
-                <ShieldCheck size={13} /> Escrow
-              </div>
-
-              {/* 3D Tilted Centerpiece Knowledge Exchange Core */}
+              {/* Central 3D Layered Knowledge Exchange Card */}
               <div className="hero-3d-core">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <span className="badge badge-violet">Live Exchange Node</span>
-                  <span className="badge badge-mint">100% Reconciled</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 14,
+                  }}
+                >
+                  <span
+                    className="badge"
+                    style={{
+                      background: 'rgba(139, 92, 246, 0.2)',
+                      color: '#c4b5fd',
+                      border: '1px solid rgba(139, 92, 246, 0.38)',
+                    }}
+                  >
+                    Peer Exchange Engine
+                  </span>
+                  <span className="badge badge-mint">Escrow Active</span>
                 </div>
 
-                {/* Custom 3D-inspired SVG Illustration of Peer Knowledge Exchange */}
+                {/* Rich Layered 3D Isometric-Inspired SVG Illustration */}
                 <svg
-                  viewBox="0 0 280 150"
+                  viewBox="0 0 320 185"
                   width="100%"
-                  height="140"
+                  height="176"
                   role="img"
-                  aria-label="Illustration of two students exchanging skills via time credits"
+                  aria-label="Two students exchanging knowledge and time credits"
                 >
                   <defs>
-                    <linearGradient id="bridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#8B5CF6" />
-                      <stop offset="50%" stopColor="#22D3EE" />
-                      <stop offset="100%" stopColor="#34D399" />
-                    </linearGradient>
-                    <linearGradient id="orbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <linearGradient id="lpArc1" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#8B5CF6" />
                       <stop offset="100%" stopColor="#22D3EE" />
                     </linearGradient>
+                    <linearGradient id="lpArc2" x1="100%" y1="0%" x2="0%" y2="0%">
+                      <stop offset="0%" stopColor="#22D3EE" />
+                      <stop offset="100%" stopColor="#34D399" />
+                    </linearGradient>
+                    <radialGradient id="lpCore" cx="50%" cy="40%" r="60%">
+                      <stop offset="0%" stopColor="#22D3EE" />
+                      <stop offset="100%" stopColor="#8B5CF6" />
+                    </radialGradient>
+                    <linearGradient id="lpDeck" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="rgba(139, 92, 246, 0.22)" />
+                      <stop offset="100%" stopColor="rgba(34, 211, 238, 0.12)" />
+                    </linearGradient>
                   </defs>
 
+                  {/* 3D Isometric Base Platform */}
+                  <polygon
+                    points="160,136 284,96 160,56 36,96"
+                    fill="url(#lpDeck)"
+                    stroke="rgba(139, 92, 246, 0.38)"
+                    strokeWidth="1.2"
+                  />
+                  <polygon
+                    points="36,96 160,136 160,148 36,108"
+                    fill="rgba(139, 92, 246, 0.14)"
+                  />
+                  <polygon
+                    points="284,96 160,136 160,148 284,108"
+                    fill="rgba(34, 211, 238, 0.12)"
+                  />
+
                   {/* Orbital rings */}
-                  <ellipse cx="140" cy="76" rx="108" ry="40" fill="none" stroke="rgba(139,92,246,0.28)" strokeWidth="1.5" strokeDasharray="4 4" />
-                  <ellipse cx="140" cy="76" rx="76" ry="26" fill="none" stroke="rgba(34,211,238,0.3)" strokeWidth="1.5" />
+                  <ellipse
+                    cx="160"
+                    cy="94"
+                    rx="102"
+                    ry="34"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.1)"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 4"
+                  />
 
-                  {/* Exchange arc */}
-                  <path d="M 52 74 Q 140 18 228 74" fill="none" stroke="url(#bridgeGrad)" strokeWidth="3" strokeLinecap="round" />
-                  <path d="M 228 80 Q 140 136 52 80" fill="none" stroke="url(#bridgeGrad)" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" />
+                  {/* Knowledge Transfer Flows */}
+                  <path
+                    d="M 68 88 Q 160 20 252 88"
+                    fill="none"
+                    stroke="url(#lpArc1)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 252 98 Q 160 162 68 98"
+                    fill="none"
+                    stroke="url(#lpArc2)"
+                    strokeWidth="2.5"
+                    strokeDasharray="6 4"
+                    strokeLinecap="round"
+                  />
 
-                  {/* Left Student Node (Mentor) */}
-                  <circle cx="48" cy="76" r="24" fill="rgba(139,92,246,0.22)" stroke="#8B5CF6" strokeWidth="2" />
-                  <circle cx="48" cy="70" r="7" fill="#F8FAFC" />
-                  <path d="M 35 90 C 35 81 61 81 61 90" fill="#C4B5FD" />
-
-                  {/* Center Time-Credit Core */}
-                  <circle cx="140" cy="76" r="22" fill="url(#orbGrad)" opacity="0.95" />
-                  <text x="140" y="81" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">
-                    1 HR
+                  {/* Left Student Avatar Pedestal (Mentor) */}
+                  <circle cx="64" cy="92" r="26" fill="#141B30" stroke="#8B5CF6" strokeWidth="2.2" />
+                  <circle cx="64" cy="85" r="8" fill="#F8FAFC" />
+                  <path d="M 49 107 C 49 97 79 97 79 107" fill="#C4B5FD" />
+                  <rect x="38" y="124" width="52" height="18" rx="9" fill="#141B30" stroke="rgba(139,92,246,0.45)" />
+                  <text x="64" y="136" textAnchor="middle" fill="#C4B5FD" fontSize="8.5" fontWeight="700" fontFamily="Inter, sans-serif">
+                    MENTOR
                   </text>
 
-                  {/* Right Student Node (Learner) */}
-                  <circle cx="232" cy="76" r="24" fill="rgba(34,211,238,0.2)" stroke="#22D3EE" strokeWidth="2" />
-                  <circle cx="232" cy="70" r="7" fill="#F8FAFC" />
-                  <path d="M 219 90 C 219 81 245 81 245 90" fill="#67E8F9" />
+                  {/* Center 3D Time-Credit Sphere */}
+                  <circle cx="160" cy="92" r="27" fill="rgba(34, 211, 238, 0.14)" />
+                  <circle cx="160" cy="92" r="21" fill="url(#lpCore)" />
+                  <text x="160" y="90" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">
+                    1 HR
+                  </text>
+                  <text x="160" y="102" textAnchor="middle" fill="#E0F2FE" fontSize="7.5" fontWeight="700" fontFamily="Inter, sans-serif">
+                    CREDIT
+                  </text>
+
+                  {/* Right Student Avatar Pedestal (Learner) */}
+                  <circle cx="256" cy="92" r="26" fill="#141B30" stroke="#22D3EE" strokeWidth="2.2" />
+                  <circle cx="256" cy="85" r="8" fill="#F8FAFC" />
+                  <path d="M 241 107 C 241 97 271 97 271 107" fill="#67E8F9" />
+                  <rect x="230" y="124" width="52" height="18" rx="9" fill="#141B30" stroke="rgba(34,211,238,0.45)" />
+                  <text x="256" y="136" textAnchor="middle" fill="#67E8F9" fontSize="8.5" fontWeight="700" fontFamily="Inter, sans-serif">
+                    LEARNER
+                  </text>
+
+                  {/* Top & Bottom Credit Badges */}
+                  <rect x="128" y="14" width="64" height="20" rx="10" fill="#141B30" stroke="rgba(52,211,153,0.5)" />
+                  <text x="160" y="27" textAnchor="middle" fill="#34D399" fontSize="9" fontWeight="800" fontFamily="Inter, sans-serif">
+                    +3 CREDITS
+                  </text>
                 </svg>
 
                 <div
@@ -333,17 +462,19 @@ export default function LandingPage({
                     gap: 10,
                     marginTop: 10,
                     paddingTop: 12,
-                    borderTop: '1px solid var(--border-color)',
+                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Active Offers</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.18rem' }}>{state.offers.length} Skills</div>
+                    <div style={{ fontSize: '0.72rem', color: '#a5b4cc' }}>Live Catalog</div>
+                    <div style={{ fontWeight: 800, fontSize: '1.15rem', color: '#f8fafc' }}>
+                      {state.offers.length} Skills
+                    </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Bookable Slots</div>
-                    <div style={{ fontWeight: 800, fontSize: '1.18rem', color: 'var(--secondary)' }}>
-                      {totalOpenSlots} Open
+                    <div style={{ fontSize: '0.72rem', color: '#a5b4cc' }}>Open Slots</div>
+                    <div style={{ fontWeight: 800, fontSize: '1.15rem', color: '#22d3ee' }}>
+                      {totalOpenSlots} Available
                     </div>
                   </div>
                 </div>
@@ -353,47 +484,62 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* Live Telemetry Bar */}
-      <section style={{ padding: '12px 0 42px' }}>
+      {/* Live Platform Statistics Band */}
+      <section className="lp-stats-band">
         <div className="landing-container">
           <div className="stats-grid">
-            <div className="stat-card">
+            <div className="lp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <div className="stat-label">Peer Skill Offers</div>
-                <div className="stat-value">{state.offers.length}</div>
-                <div className="stat-meta">{totalOpenSlots} open slots next 7 days</div>
+                <div style={{ fontSize: '0.8rem', color: '#a5b4cc', fontWeight: 600 }}>Peer Skill Offers</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.9rem', fontWeight: 800, color: '#f8fafc', marginTop: 4 }}>
+                  {state.offers.length}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#22d3ee', marginTop: 4 }}>
+                  {totalOpenSlots} open slots next 7 days
+                </div>
               </div>
               <div className="stat-icon violet">
                 <BookOpen size={20} />
               </div>
             </div>
-            <div className="stat-card">
+
+            <div className="lp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <div className="stat-label">Active Campus Members</div>
-                <div className="stat-value">{state.members.length}</div>
-                <div className="stat-meta">Instant member switcher</div>
+                <div style={{ fontSize: '0.8rem', color: '#a5b4cc', fontWeight: 600 }}>Campus Members</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.9rem', fontWeight: 800, color: '#f8fafc', marginTop: 4 }}>
+                  {state.members.length}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#a5b4cc', marginTop: 4 }}>
+                  10 starting credits each
+                </div>
               </div>
               <div className="stat-icon cyan">
                 <Users size={20} />
               </div>
             </div>
-            <div className="stat-card">
+
+            <div className="lp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <div className="stat-label">Credits Circulating</div>
-                <div className="stat-value" style={{ color: 'var(--mint)' }}>
+                <div style={{ fontSize: '0.8rem', color: '#a5b4cc', fontWeight: 600 }}>Credits Circulating</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.9rem', fontWeight: 800, color: '#34d399', marginTop: 4 }}>
                   {totalCreditsInSystem}
                 </div>
-                <div className="stat-meta">100% ledger reconciled</div>
+                <div style={{ fontSize: '0.78rem', color: '#a5b4cc', marginTop: 4 }}>
+                  100% ledger reconciled
+                </div>
               </div>
               <div className="stat-icon mint">
                 <Coins size={20} />
               </div>
             </div>
-            <div className="stat-card">
+
+            <div className="lp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <div className="stat-label">Sessions Tracked</div>
-                <div className="stat-value">{activeBookedCount + completedCount}</div>
-                <div className="stat-meta">
+                <div style={{ fontSize: '0.8rem', color: '#a5b4cc', fontWeight: 600 }}>Sessions Tracked</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.9rem', fontWeight: 800, color: '#f8fafc', marginTop: 4 }}>
+                  {activeBookedCount + completedCount}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#a5b4cc', marginTop: 4 }}>
                   {activeBookedCount} active · {completedCount} completed
                 </div>
               </div>
@@ -405,67 +551,90 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="landing-section" style={{ borderTop: '1px solid var(--border-color)' }}>
+      {/* How SkillSwap Works */}
+      <section className="lp-section">
         <div className="landing-container">
-          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 36px' }}>
+          <div style={{ maxWidth: 640, marginBottom: 34 }}>
             <span className="badge badge-violet">How SkillSwap Works</span>
-            <h2 style={{ fontSize: '2rem', marginTop: 10 }}>
-              Built Like a Fintech. Designed for Peer Learning.
+            <h2 style={{ fontSize: '1.95rem', marginTop: 10 }}>
+              Three Simple Steps to Exchange Knowledge
             </h2>
+            <p style={{ color: '#a5b4cc', marginTop: 6 }}>
+              Every session is protected by atomic escrow accounting and verified peer ratings.
+            </p>
           </div>
 
           <div className="grid-3">
-            <div className="card card-interactive">
-              <div className="stat-icon violet" style={{ marginBottom: 16 }}>
-                <BookOpen size={20} />
+            <div className="lp-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div className="stat-icon violet">
+                  <BookOpen size={20} />
+                </div>
+                <span className="mono" style={{ color: '#8b5cf6', fontWeight: 800, fontSize: '0.9rem' }}>
+                  01
+                </span>
               </div>
-              <h3 style={{ fontSize: '1.1rem' }}>1. Discover &amp; Reserve</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 8 }}>
-                Filter by category, difficulty, and cost. Selecting an open slot locks your seat
-                and places credits securely into escrow.
+              <h3 style={{ fontSize: '1.1rem' }}>Browse &amp; Book a Skill</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.9rem', marginTop: 8 }}>
+                Filter by category, difficulty, and credit cost. Pick an open slot—your wallet is
+                debited atomically into escrow with overlap checks.
               </p>
             </div>
-            <div className="card card-interactive">
-              <div className="stat-icon cyan" style={{ marginBottom: 16 }}>
-                <CalendarClock size={20} />
+
+            <div className="lp-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div className="stat-icon cyan">
+                  <CalendarClock size={20} />
+                </div>
+                <span className="mono" style={{ color: '#22d3ee', fontWeight: 800, fontSize: '0.9rem' }}>
+                  02
+                </span>
               </div>
-              <h3 style={{ fontSize: '1.1rem' }}>2. Learn &amp; Verify</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 8 }}>
-                Attend your 30- or 60-minute session. Once start time passes, the mentor completes
-                the session to unlock earned credits.
+              <h3 style={{ fontSize: '1.1rem' }}>Attend &amp; Complete</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.9rem', marginTop: 8 }}>
+                Meet for a focused 30- or 60-minute 1-on-1 session. Once start time passes, the
+                mentor marks completion to unlock held credits.
               </p>
             </div>
-            <div className="card card-interactive">
-              <div className="stat-icon mint" style={{ marginBottom: 16 }}>
-                <Coins size={20} />
+
+            <div className="lp-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div className="stat-icon mint">
+                  <Coins size={20} />
+                </div>
+                <span className="mono" style={{ color: '#34d399', fontWeight: 800, fontSize: '0.9rem' }}>
+                  03
+                </span>
               </div>
-              <h3 style={{ fontSize: '1.1rem' }}>3. Teach &amp; Multiply</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 8 }}>
-                Publish your own offers in Mentor Desk, earn verified peer ratings, and turn your
-                knowledge into continuous learning credits.
+              <h3 style={{ fontSize: '1.1rem' }}>Teach &amp; Earn Credits</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.9rem', marginTop: 8 }}>
+                Publish your own skill offer in Mentor Desk, receive verified ratings, and spend
+                earned credits to master new subjects.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Skills Showcase */}
-      <section className="landing-section" style={{ borderTop: '1px solid var(--border-color)' }}>
+      {/* Explore Popular Skills */}
+      <section className="lp-section-alt">
         <div className="landing-container">
-          <div className="section-header">
+          <div className="section-header" style={{ marginBottom: 28 }}>
             <div>
-              <h2 style={{ fontSize: '1.75rem' }}>Featured Peer Skill Offers</h2>
-              <p className="section-subtitle">
-                Live offerings from our campus mentors, ready for instant booking.
+              <span className="badge badge-cyan" style={{ marginBottom: 8 }}>
+                Explore Popular Skills
+              </span>
+              <h2 style={{ fontSize: '1.85rem' }}>Live Campus Marketplace Offerings</h2>
+              <p style={{ color: '#a5b4cc', fontSize: '0.94rem', marginTop: 4 }}>
+                Directly sourced from active peer mentors with real-time slot counts.
               </p>
             </div>
             <button
               type="button"
-              className="btn btn-outline"
+              className="btn btn-primary"
               onClick={() => onNavigate('marketplace')}
             >
-              Explore All {state.offers.length} Skills
+              View All {state.offers.length} Offers
               <ArrowRight size={15} />
             </button>
           </div>
@@ -480,7 +649,7 @@ export default function LandingPage({
               return (
                 <div
                   key={offer.id}
-                  className="card card-interactive"
+                  className="lp-card"
                   style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'hidden' }}
                 >
                   <div
@@ -506,8 +675,8 @@ export default function LandingPage({
                     </span>
                     <span className="badge badge-mint">{offer.creditCost} Credits</span>
                   </div>
-                  <h3 style={{ fontSize: '1.05rem' }}>{offer.title}</h3>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', flex: 1 }}>
+                  <h3 style={{ fontSize: '1.05rem', color: '#f8fafc' }}>{offer.title}</h3>
+                  <p style={{ color: '#a5b4cc', fontSize: '0.86rem', flex: 1 }}>
                     {offer.description}
                   </p>
                   <div
@@ -516,14 +685,16 @@ export default function LandingPage({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       fontSize: '0.82rem',
-                      color: 'var(--text-muted)',
+                      color: '#a5b4cc',
                     }}
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                       <Star size={14} color="#fbbf24" fill="#fbbf24" />
-                      {averageRating.toFixed(1)} ({ratingCount})
+                      <strong style={{ color: '#f8fafc' }}>{averageRating.toFixed(1)}</strong> ({ratingCount})
                     </span>
-                    <span>{openSlots.length} open slots</span>
+                    <span style={{ color: '#22d3ee', fontWeight: 600 }}>
+                      {openSlots.length} open slots
+                    </span>
                   </div>
                   <div
                     style={{
@@ -531,14 +702,16 @@ export default function LandingPage({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       paddingTop: 12,
-                      borderTop: '1px solid var(--border-color)',
+                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                       <div className="avatar avatar-sm" style={{ background: mentor?.avatarColor }}>
                         {mentor?.avatar}
                       </div>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{mentor?.name}</span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc' }}>
+                        {mentor?.name}
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -558,90 +731,223 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section className="landing-section" style={{ borderTop: '1px solid var(--border-color)' }}>
+      {/* Featured Mentors */}
+      <section className="lp-section">
         <div className="landing-container">
+          <div className="section-header" style={{ marginBottom: 28 }}>
+            <div>
+              <span className="badge badge-violet" style={{ marginBottom: 8 }}>
+                Featured Mentors
+              </span>
+              <h2 style={{ fontSize: '1.85rem' }}>Learn From Verified Campus Peers</h2>
+              <p style={{ color: '#a5b4cc', fontSize: '0.94rem', marginTop: 4 }}>
+                Switch between any demo member inside the app to explore both learner and mentor
+                perspectives.
+              </p>
+            </div>
+          </div>
+
+          <div className="stats-grid">
+            {featuredMentors.map(({ member, offerCount, avgRating }) => (
+              <div key={member.id} className="lp-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="avatar" style={{ background: member.avatarColor }}>
+                    {member.avatar}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#f8fafc' }}>
+                      {member.name}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: '#22d3ee', fontWeight: 600 }}>
+                      {offerCount} active offers · ★ {avgRating.toFixed(1)}
+                    </div>
+                  </div>
+                </div>
+                <p style={{ fontSize: '0.84rem', color: '#a5b4cc', flex: 1 }}>{member.bio}</p>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {member.skills.slice(0, 3).map((sk) => (
+                    <span
+                      key={sk}
+                      className="badge"
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        color: '#cbd5e1',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                      }}
+                    >
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why SkillSwap? */}
+      <section className="lp-section-alt">
+        <div className="landing-container">
+          <div style={{ maxWidth: 620, marginBottom: 28 }}>
+            <span className="badge badge-mint" style={{ marginBottom: 8 }}>
+              Why SkillSwap?
+            </span>
+            <h2 style={{ fontSize: '1.85rem' }}>Engineered for Fairness &amp; Credit Integrity</h2>
+          </div>
+
           <div className="grid-3">
-            <div className="card">
-              <CheckCircle2 size={22} color="var(--mint)" style={{ marginBottom: 10 }} />
-              <h3 style={{ fontSize: '1.02rem' }}>Zero Financial Friction</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 6 }}>
-                Every member starts with 10 time credits so anyone can learn immediately and pay it
-                forward by teaching.
+            <div className="lp-card">
+              <CheckCircle2 size={22} color="#34d399" style={{ marginBottom: 12 }} />
+              <h3 style={{ fontSize: '1.04rem' }}>Zero Financial Barriers</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.88rem', marginTop: 6 }}>
+                Every member starts with 10 time credits, making 1-on-1 peer tutoring accessible
+                without money or subscriptions.
               </p>
             </div>
-            <div className="card">
-              <ShieldCheck size={22} color="var(--secondary)" style={{ marginBottom: 10 }} />
-              <h3 style={{ fontSize: '1.02rem' }}>Atomic Escrow Accounting</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 6 }}>
-                Signed ledger entries enforce zero negative balances, overlap protection, and
-                exact 2-hour cancellation refund math.
+            <div className="lp-card">
+              <ShieldCheck size={22} color="#22d3ee" style={{ marginBottom: 12 }} />
+              <h3 style={{ fontSize: '1.04rem' }}>Escrow &amp; Ledger Precision</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.88rem', marginTop: 6 }}>
+                Signed transactions enforce non-negative balances, overlap detection, and exact
+                2-hour cancellation refund policies.
               </p>
             </div>
-            <div className="card">
-              <Award size={22} color="var(--primary)" style={{ marginBottom: 10 }} />
-              <h3 style={{ fontSize: '1.02rem' }}>Verified Peer Reputation</h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: 6 }}>
-                Only learners who complete a booked session can submit a 1–5 star rating for that
-                mentor offer.
+            <div className="lp-card">
+              <Award size={22} color="#8b5cf6" style={{ marginBottom: 12 }} />
+              <h3 style={{ fontSize: '1.04rem' }}>Authentic Peer Ratings</h3>
+              <p style={{ color: '#a5b4cc', fontSize: '0.88rem', marginTop: 6 }}>
+                Ratings are locked to one verified submission per completed session so marketplace
+                scores stay trustworthy.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        style={{
-          marginTop: 'auto',
-          borderTop: '1px solid var(--border-color)',
-          background: 'rgba(8, 11, 24, 0.72)',
-          backdropFilter: 'blur(16px)',
-          padding: '24px 0',
-        }}
-      >
-        <div
-          className="landing-container"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 14,
-            fontSize: '0.85rem',
-            color: 'var(--text-secondary)',
-          }}
-        >
-          <div>
-            <strong style={{ color: 'var(--text-primary)' }}>SkillSwap</strong> — Teach One Hour.
-            Learn One Hour. · Created by{' '}
-            <strong style={{ color: 'var(--text-primary)' }}>Harsh Vishwakarma</strong> · Roll No:{' '}
-            <span className="mono" style={{ color: 'var(--secondary)', fontWeight: 700 }}>
-              2601070033
-            </span>
+      {/* Full-Width Premium Dark Footer */}
+      <footer className="site-footer">
+        <div className="landing-container">
+          <div className="footer-grid">
+            {/* Brand Column */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 12 }}>
+                <div className="brand-mark">
+                  <ArrowLeftRight size={19} />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      fontWeight: 800,
+                      fontSize: '1.2rem',
+                      color: '#f8fafc',
+                    }}
+                  >
+                    SkillSwap
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: '#22d3ee', fontWeight: 600 }}>
+                    Teach One Hour. Learn One Hour.
+                  </div>
+                </div>
+              </div>
+              <p style={{ fontSize: '0.88rem', color: '#a5b4cc', lineHeight: 1.65, maxWidth: 340 }}>
+                A peer-to-peer student skill exchange and time-credit marketplace powered by an
+                atomic signed ledger, escrow booking validation, and persistent browser storage.
+              </p>
+            </div>
+
+            {/* Organized Navigation Links */}
+            <div>
+              <div className="footer-heading">Platform</div>
+              <div className="footer-link-list">
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onNavigate('dashboard')}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onNavigate('marketplace')}
+                >
+                  Explore Skills
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onNavigate('sessions')}
+                >
+                  My Sessions
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onNavigate('wallet')}
+                >
+                  My Wallet
+                </button>
+                <button
+                  type="button"
+                  className="footer-link-btn"
+                  onClick={() => onNavigate('mentor-desk')}
+                >
+                  Mentor Desk
+                </button>
+              </div>
+            </div>
+
+            {/* Core Mechanics */}
+            <div>
+              <div className="footer-heading">Core Architecture</div>
+              <div className="footer-link-list" style={{ fontSize: '0.88rem', color: '#cbd5e1' }}>
+                <span>Signed Credit Ledger</span>
+                <span>Escrow &amp; 2h Refund Rules</span>
+                <span>Max 3 Active Bookings</span>
+                <span>Overlap &amp; Self-Book Guards</span>
+                <span>1–5 Star Verified Ratings</span>
+              </div>
+            </div>
+
+            {/* Separate Student Information Card */}
+            <div className="footer-student-box">
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  marginBottom: 10,
+                  color: '#22d3ee',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                }}
+              >
+                <GraduationCap size={15} />
+                <span>Student Project Info</span>
+              </div>
+              <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#f8fafc' }}>
+                Developed by: Harsh Vishwakarma
+              </div>
+              <div style={{ fontSize: '0.88rem', color: '#cbd5e1', marginTop: 6 }}>
+                Roll Number:{' '}
+                <strong className="mono" style={{ color: '#34d399', fontSize: '0.94rem' }}>
+                  2601070033
+                </strong>
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#a5b4cc', marginTop: 8 }}>
+                React · Vite · Custom CSS3 · LocalStorage
+              </div>
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 18 }}>
-            <button
-              type="button"
-              onClick={() => onNavigate('dashboard')}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary-text)', fontWeight: 600 }}
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('marketplace')}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--secondary)', fontWeight: 600 }}
-            >
-              Explore Skills
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('wallet')}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--mint)', fontWeight: 600 }}
-            >
-              My Wallet
-            </button>
+
+          <div className="footer-bottom-bar">
+            <span>© 2026 SkillSwap. Built for Peer-to-Peer Learning.</span>
+            <span style={{ color: '#a5b4cc' }}>
+              Teach One Hour. Learn One Hour.
+            </span>
           </div>
         </div>
       </footer>
