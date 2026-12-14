@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   Bell,
@@ -19,7 +19,7 @@ import {
 import { getCurrentBalance } from '../services/skillSwapService.js';
 import { formatDateTime } from '../utils/formatters.js';
 
-const NAV_ITEMS = [
+export const APP_NAV_ITEMS = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'marketplace', label: 'Explore Skills', icon: Compass },
   { id: 'sessions', label: 'My Sessions', icon: CalendarCheck },
@@ -39,8 +39,26 @@ export default function AppLayout({
   onMarkNotificationsRead,
   children,
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 900 : false
+  );
+  const [desktopOpen, setDesktopOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobileNow = window.innerWidth <= 900;
+      setIsMobile(mobileNow);
+      if (!mobileNow) {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isSidebarExpanded = isMobile ? mobileOpen : desktopOpen;
 
   const balance = getCurrentBalance(currentMember.id, state);
   const activeLearnerBookingsCount = state.bookings.filter(
@@ -58,52 +76,66 @@ export default function AppLayout({
   );
   const unreadCount = memberNotifications.filter((n) => !n.read).length;
 
-  const currentNav = NAV_ITEMS.find((item) => item.id === activeRoute);
+  const currentNav = APP_NAV_ITEMS.find((item) => item.id === activeRoute);
+
+  const handleToggleSidebar = () => {
+    if (isMobile) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setDesktopOpen((prev) => !prev);
+    }
+  };
 
   const handleNavClick = (id) => {
     onNavigate(id);
-    setSidebarOpen(false);
+    if (isMobile) {
+      setMobileOpen(false);
+    }
+  };
+
+  const handleLogoClick = (e) => {
+    e.stopPropagation();
+    onNavigate('landing');
+    // Logo must NOT toggle the sidebar state
   };
 
   return (
     <div className="app-shell">
       <div
-        className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
-        onClick={() => setSidebarOpen(false)}
+        className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`}
+        onClick={() => setMobileOpen(false)}
       />
 
-      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Primary Navigation">
+      <aside
+        id="app-primary-sidebar"
+        className={`sidebar ${!desktopOpen ? 'desktop-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}
+        aria-label="Primary Navigation"
+      >
         <div
           className="sidebar-brand"
-          onClick={() => handleNavClick('landing')}
+          onClick={handleLogoClick}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') handleNavClick('landing');
+            if (e.key === 'Enter' || e.key === ' ') handleLogoClick(e);
           }}
         >
           <div className="brand-mark">
-            <ArrowLeftRight size={20} />
+            <ArrowLeftRight size={19} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="brand-title">SkillSwap</div>
             <div className="brand-sub">Teach 1h · Learn 1h</div>
           </div>
-          {sidebarOpen && (
+          {mobileOpen && (
             <button
               type="button"
-              className="mobile-menu-btn"
-              style={{
-                display: 'inline-flex',
-                background: 'rgba(255,255,255,0.1)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: '#fff',
-              }}
+              className="hamburger-btn mobile-only-inline-close"
               onClick={(e) => {
                 e.stopPropagation();
-                setSidebarOpen(false);
+                setMobileOpen(false);
               }}
-              aria-label="Close sidebar"
+              aria-label="Close navigation menu"
             >
               <X size={18} />
             </button>
@@ -111,7 +143,7 @@ export default function AppLayout({
         </div>
 
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => {
+          {APP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeRoute === item.id;
             const badgeValue =
@@ -139,7 +171,7 @@ export default function AppLayout({
             style={{
               marginTop: 14,
               paddingTop: 14,
-              borderTop: '1px solid rgba(165, 180, 204, 0.12)',
+              borderTop: '1px solid var(--border-color)',
             }}
           >
             <button
@@ -167,7 +199,14 @@ export default function AppLayout({
           <div className="sidebar-student-card">
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
               <Sparkles size={13} color="#22d3ee" />
-              <span style={{ fontSize: '0.7rem', color: '#22d3ee', fontWeight: 700, textTransform: 'uppercase' }}>
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  color: '#22d3ee',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                }}
+              >
                 Student Project
               </span>
             </div>
@@ -180,15 +219,33 @@ export default function AppLayout({
       <div className="main-column">
         <header className="topbar">
           <div className="topbar-left">
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open navigation menu"
-            >
-              <Menu size={19} />
-            </button>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+              <button
+                type="button"
+                className="hamburger-btn"
+                onClick={handleToggleSidebar}
+                aria-label={isSidebarExpanded ? 'Close navigation sidebar' : 'Open navigation sidebar'}
+                aria-expanded={isSidebarExpanded}
+                aria-controls="app-primary-sidebar"
+              >
+                {isSidebarExpanded ? <X size={18} /> : <Menu size={18} />}
+              </button>
+
+              {(isMobile || !desktopOpen) && (
+                <button
+                  type="button"
+                  className="topbar-brand-inline"
+                  onClick={handleLogoClick}
+                >
+                  <div className="brand-mark" style={{ width: 32, height: 32, borderRadius: 9 }}>
+                    <ArrowLeftRight size={16} />
+                  </div>
+                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.02rem' }}>
+                    SkillSwap
+                  </span>
+                </button>
+              )}
+
               <h1 className="topbar-page-title">{currentNav?.label || 'SkillSwap'}</h1>
             </div>
           </div>

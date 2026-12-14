@@ -1,21 +1,27 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowRight,
   Award,
   BookOpen,
+  CalendarCheck,
   CalendarClock,
   CheckCircle2,
   Code2,
   Coins,
+  Compass,
   Cpu,
   GraduationCap,
   Layers,
+  LayoutDashboard,
+  Menu,
   MessageSquare,
   ShieldCheck,
   Sparkles,
   Star,
   Users,
+  Wallet,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -39,6 +45,17 @@ export default function LandingPage({
   onNavigate,
   onSelectOffer,
 }) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
+
   const totalOpenSlots = state.offers.reduce(
     (sum, o) => sum + getAvailableSlots(o.id, state).length,
     0
@@ -64,61 +81,145 @@ export default function LandingPage({
     <div className="landing-wrapper">
       {/* Top Navbar */}
       <header className="landing-nav">
-        <div
-          className="landing-container"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            height: 70,
-            gap: 12,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div className="brand-mark">
-              <ArrowLeftRight size={19} />
-            </div>
-            <div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: '1.18rem',
-                  color: '#f8fafc',
-                }}
-              >
-                SkillSwap
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#22d3ee', fontWeight: 600 }}>
-                Teach One Hour. Learn One Hour.
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div className="landing-container">
+          <div className="landing-nav-inner">
             <button
               type="button"
-              className="btn btn-outline"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               style={{
-                background: '#141b30',
-                color: '#f8fafc',
-                borderColor: 'rgba(255, 255, 255, 0.14)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 11,
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                textAlign: 'left',
               }}
-              onClick={() => onNavigate('dashboard')}
             >
-              Overview
+              <div className="brand-mark">
+                <ArrowLeftRight size={19} />
+              </div>
+              <div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 800,
+                    fontSize: '1.16rem',
+                    color: '#f8fafc',
+                    lineHeight: 1.15,
+                  }}
+                >
+                  SkillSwap
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#22d3ee', fontWeight: 600 }}>
+                  Teach One Hour. Learn One Hour.
+                </div>
+              </div>
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => onNavigate('marketplace')}
-            >
-              Explore Skills
-              <ArrowRight size={16} />
-            </button>
+
+            <div className="landing-nav-actions">
+              <div className="landing-nav-desktop-links">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{
+                    background: '#141b30',
+                    color: '#f8fafc',
+                    borderColor: '#293653',
+                  }}
+                  onClick={() => onNavigate('dashboard')}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => onNavigate('marketplace')}
+                >
+                  Explore Skills
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="hamburger-btn"
+                onClick={() => setDrawerOpen((prev) => !prev)}
+                aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={drawerOpen}
+                aria-controls="landing-nav-drawer"
+              >
+                {drawerOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
+
+      {drawerOpen && (
+        <>
+          <div
+            className="landing-drawer-backdrop"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside
+            id="landing-nav-drawer"
+            className="landing-drawer"
+            aria-label="Landing Navigation Drawer"
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingBottom: 14,
+                borderBottom: '1px solid #293653',
+              }}
+            >
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, color: '#f8fafc' }}>
+                Navigate SkillSwap
+              </span>
+              <button
+                type="button"
+                className="hamburger-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close navigation menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+              {[
+                { id: 'dashboard', label: 'Overview', Icon: LayoutDashboard },
+                { id: 'marketplace', label: 'Explore Skills', Icon: Compass },
+                { id: 'sessions', label: 'My Sessions', Icon: CalendarCheck },
+                { id: 'wallet', label: 'My Wallet', Icon: Wallet },
+                { id: 'mentor-desk', label: 'Mentor Desk', Icon: GraduationCap },
+              ].map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="nav-item"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onNavigate(id);
+                  }}
+                >
+                  <Icon size={18} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="sidebar-student-card">
+              <strong>Harsh Vishwakarma</strong>
+              <span>Roll No: 2601070033</span>
+            </div>
+          </aside>
+        </>
+      )}
 
       {/* Hero Section */}
       <section className="landing-hero">
