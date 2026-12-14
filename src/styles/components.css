@@ -294,10 +294,6 @@
   border: 1px solid var(--border-color);
 }
 
-[data-theme='light'] .badge-indigo {
-  color: #4338ca;
-}
-
 /* Avatars */
 .avatar {
   width: 40px;
@@ -344,21 +340,21 @@
   width: 100%;
   padding: 10px 13px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  background: #141b30;
+  color: #f8fafc;
   font-size: 0.9rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #7c8ca8;
 }
 
 .form-select option {
   background: #0d1224;
   color: #f8fafc;
-}
-
-[data-theme='light'] .form-select option {
-  background: #ffffff;
-  color: #0f172a;
 }
 
 .form-input:focus,
@@ -387,9 +383,8 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  background: var(--bg-surface);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--border-color);
+  background: #0d1224;
+  border: 1px solid #293653;
   border-radius: var(--radius-md);
   padding: 14px;
   margin-bottom: 20px;

@@ -11,27 +11,21 @@ import {
   switchSelectedMember,
 } from '../services/skillSwapService.js';
 
-const THEME_STORAGE_KEY = 'skillswap_theme_v3';
+const THEME_STORAGE_KEY = 'skillswap_theme_v4';
 
 export function useSkillSwap() {
   const [state, setState] = useState(() => initializeState());
   const [toasts, setToasts] = useState([]);
-  const [theme, setTheme] = useState(() => {
-    try {
-      return window.localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  const [theme] = useState('dark');
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme', 'dark');
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     } catch {
       // Ignore storage error
     }
-  }, [theme]);
+  }, []);
 
   const dismissToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -46,7 +40,7 @@ export function useSkillSwap() {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    // Locked to consistent dark midnight theme
   }, []);
 
   const currentMember =

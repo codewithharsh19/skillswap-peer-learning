@@ -9,10 +9,8 @@ import {
   Home,
   LayoutDashboard,
   Menu,
-  Moon,
   RotateCcw,
   Sparkles,
-  Sun,
   Wallet,
   X,
 } from 'lucide-react';
@@ -32,8 +30,6 @@ export default function AppLayout({
   onNavigate,
   state,
   currentMember,
-  theme,
-  onToggleTheme,
   onSwitchMember,
   onOpenResetConfirm,
   onMarkNotificationsRead,
@@ -361,16 +357,6 @@ export default function AppLayout({
                 </div>
               )}
             </div>
-
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={onToggleTheme}
-              aria-label="Toggle theme"
-              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
 
             <button
               type="button"
